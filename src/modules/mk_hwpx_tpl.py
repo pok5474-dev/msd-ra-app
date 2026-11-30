@@ -1,5 +1,6 @@
-import json,re,zipfile
-z=zipfile.ZipFile('/tmp/tpl.hwpx')
+import json,re,sys,zipfile
+# 사용법: python3 mk_hwpx_tpl.py <한글 서식 파일.hwpx>
+z=zipfile.ZipFile(sys.argv[1] if len(sys.argv)>1 else 'tpl.hwpx')
 R=lambda n:z.read(n).decode('utf-8')
 h=R('Contents/header.xml')
 bf3='<hh:borderFill id="3" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:topBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill>'

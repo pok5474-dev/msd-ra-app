@@ -36,7 +36,7 @@ function fbCard(){ const L=(S.feedback||[]).filter(x=>x.state!=="처리"); if(!L
  return `<div class="fb-box"><b>현장 불편·위험 신고 ${L.length}건</b><div class="fb-list">${L.map(x=>`<div class="fb-it"><div><b>${esc(x.where||"일반")}</b> ${esc(x.text)}<span class="memo"> — ${esc(x.who||"이름 없음")} · ${esc(x.at)}</span>${x.photo?`<br><img src="${x.photo}" class="fb-img">`:""}</div><div class="fb-act"><button class="btn" data-fbop="${esc(x.id)}">근로자 의견으로</button><button class="btn" data-fbdone="${esc(x.id)}">처리 완료</button></div></div>`).join("")}</div></div>`; }
 HOOK.home.splice(1,0,["현장 신고",fbCard]);
 document.addEventListener("click",e=>{ const q=s=>e.target.closest(s); let b;
- if(q("[data-ics]")){ icsSend((document.getElementById("icsWho")||{}).value||""); return; }
+ if(q("[data-ics]")){ icsSend((document.getElementById("icsWho")||{}).value||"").catch(e=>logErr("일정 파일",e)); return; }
  if(q("[data-fbopen]")){ fbOpen(); return; }
  if(b=q("[data-fbop]")){ const x=(S.feedback||[]).find(f=>f.id===b.dataset.fbop); if(!x)return; const t=riskRows().find(r=>r.id===x.where);
   S.opinions=S.opinions||[]; S.opinions.push({who:x.who||"현장 작업자",proc:t?(S.procs.find(p=>p.name===t.proc)||{}).id||"":"",date:x.at.slice(0,10),state:"검토 중",text:x.text,result:"",where:x.where||""}); x.state="처리"; x.how="근로자 의견으로 옮김"; save(); render(); alert("'근로자 참여·산안위'의 근로자 의견에 추가했습니다."); return; }

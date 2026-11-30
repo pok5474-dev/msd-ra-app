@@ -85,11 +85,11 @@ function syStrip(){ const p=syPending().length; if(!p)return ""; return `<div cl
 HOOK.data.push(["변경분 주고받기",syCard,"sync"]);
 HOOK.fvTop.push(["변경분 알림",syStrip,"sync"]);
 document.addEventListener("change",e=>{ const d=e.target.dataset||{};
- if(d.syfile!=null){ const fs=[...(e.target.files||[])]; e.target.value=""; if(fs.length)syLoad(fs); return; }
+ if(d.syfile!=null){ const fs=[...(e.target.files||[])]; e.target.value=""; if(fs.length)syLoad(fs).catch(e=>logErr("변경분 불러오기",e)); return; }
  if(!SY)return; if(d.syon!=null){ SY.rows[+d.syon].on=e.target.checked; syRender(); } if(d.synew!=null){ SY.news[+d.synew].on=e.target.checked; syRender(); } if(d.sydel!=null){ SY.dels[+d.sydel].on=e.target.checked; syRender(); } if(d.syall!=null){ SY.rows.forEach(r=>r.on=e.target.checked); syRender(); } },true);
 document.addEventListener("click",e=>{ const q=s=>e.target.closest(s);
- if(q("[data-sysend]")){ e.preventDefault(); sySend(false); return; }
- if(q("[data-syall2]")){ e.preventDefault(); if(confirm("지금까지 이 기기에서 고친 모든 칸을 다시 보낼까요?"))sySend(true); return; }
+ if(q("[data-sysend]")){ e.preventDefault(); sySend(false).catch(e=>logErr("변경분 보내기",e)); return; }
+ if(q("[data-syall2]")){ e.preventDefault(); if(confirm("지금까지 이 기기에서 고친 모든 칸을 다시 보낼까요?"))sySend(true).catch(e=>logErr("변경분 다시 보내기",e)); return; }
  if(q("[data-syundo]")){ if(SY_UNDO&&confirm("방금 반영한 변경분을 되돌릴까요?")){ S=JSON.parse(SY_UNDO); SY_UNDO=null; mtBase(); S.ui.syMsg="변경분 반영을 되돌렸습니다."; save(); render(); } return; }
  if(!SY)return; if(q("[data-syx]")){ SY=null; syRender(); return; } if(q("[data-syapply]")){ syApply(); return; } },true);
 /*SYNC-END*/

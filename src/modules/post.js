@@ -1,5 +1,5 @@
 // ── ③ 게시용 한 장 (PST) · 휴대폰 서명 (SG) · ⑤ 공정 QR (QR) ──
-const QRGEN=(function(){ /*QRLIB*/ return typeof qrcode!=="undefined"?qrcode:null; })();
+const QRGEN=(function(){ /*QRLIB*/ return typeof qrcode!=="undefined"?qrcode:null; })(); // NOSONAR 외부 라이브러리(qrcode-generator, MIT) 압축본
 function qrSvg(text,cell=4){ try{ const q=QRGEN(0,"M"); q.addData(text); q.make(); return q.createSvgTag({cellSize:cell,margin:2,scalable:true}); }catch(e){ logErr("QR",e); return ""; } }
 const DEFAULT_APP_URL="https://pok5474-dev.github.io/msd-ra-app/";
 function appUrl(){ const u=(S.site&&S.site.appUrl)||""; if(u)return u.replace(/#.*$/,""); return ONWEB?location.origin+location.pathname:DEFAULT_APP_URL; }
@@ -33,7 +33,7 @@ async function qrScan(){ if(!("BarcodeDetector" in window)||!navigator.mediaDevi
  try{ const det=new BarcodeDetector({formats:["qr_code"]}); const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
   const el=document.createElement("div"); el.id="qs"; el.innerHTML=`<video playsinline muted></video><div class="qs-t">공정 QR을 화면 가운데에 맞추세요</div><button data-qsx="1">닫기</button>`; document.body.appendChild(el);
   const v=el.querySelector("video"); v.srcObject=stream; await v.play(); QS={stream,el,alive:true};
-  const tick=async()=>{ if(!QS||!QS.alive)return; try{ const r=await det.detect(v); const raw=r&&r[0]&&r[0].rawValue||""; const m=raw.match(/#proc-([^&#]+)/); if(m){ const pid=decodeURIComponent(m[1]); qrStop(); if(S.procs.some(p=>p.id===pid)){ FV.view="list"; FV.proc=pid; FV.q=""; FV.tdk=""; fvRender(); } else alert("이 사업장의 공정 QR이 아닙니다."); return; } }catch(e){} requestAnimationFrame(tick); }; tick(); }
+  const tick=async()=>{ if(!QS||!QS.alive)return; try{ const r=await det.detect(v); const raw=r&&r[0]&&r[0].rawValue||""; const m=raw.match(/#proc-([^&#]+)/); if(m){ const pid=decodeURIComponent(m[1]); qrStop(); if(S.procs.some(p=>p.id===pid)){ FV.view="list"; FV.proc=pid; FV.q=""; FV.tdk=""; fvRender(); } else alert("이 사업장의 공정 QR이 아닙니다."); return; } }catch(e){} requestAnimationFrame(tick); }; tick().catch(e=>logErr("QR 읽기",e)); }
  catch(e){ qrStop(); alert("카메라를 열지 못했습니다: "+(e.message||e)); } }
 function qrStop(){ if(!QS)return; QS.alive=false; try{ QS.stream.getTracks().forEach(t=>t.stop()); }catch(e){} QS.el.remove(); QS=null; }
 // 서명: 손가락으로 서명 → 작은 그림으로 저장 (결과 공유·TBM 참석 확인)
@@ -66,7 +66,7 @@ function pstCard(){ if(!hasData(S))return ""; const sh=S.shares||[], tb=tbmList(
 HOOK["tab:part"]=HOOK["tab:part"]||[]; HOOK["tab:part"].unshift(["게시·공유·서명",pstCard]);
 // 현장 보기: TBM 기록 화면과 목록 아래 바에 서명·QR 찍기
 document.addEventListener("click",e=>{ const q=s=>e.target.closest(s); let b;
- if(b=q("[data-pst]")){ pstPrint(b.dataset.pst); return; } if(q("[data-qrprint]")){ qrPrint(); return; } if(q("[data-qrscan]")){ qrScan(); return; } if(q("[data-qsx]")){ qrStop(); return; }
+ if(b=q("[data-pst]")){ pstPrint(b.dataset.pst); return; } if(q("[data-qrprint]")){ qrPrint(); return; } if(q("[data-qrscan]")){ qrScan().catch(e=>logErr("QR 읽기",e)); return; } if(q("[data-qsx]")){ qrStop(); return; }
  if(q("[data-sgshare]")){ const i=+(document.getElementById("sgShare")||{}).value; sgOpen(`shares.${i}.signs`,`결과 공유 ${(S.shares[i]||{}).date||""}`); return; }
  if(q("[data-sgtbm]")){ const i=+(document.getElementById("sgTbm")||{}).value; const L=tbmList(); const ix=S.tbm.indexOf(L[i]); sgOpen(`tbm.${ix}.signs`,`TBM ${(L[i]||{}).date||""}`); return; }
  if(b=q("[data-sgsheet]")){ if(b.dataset.sgsheet==="share"){ const i=+(document.getElementById("sgShare")||{}).value; sgSheet(`shares.${i}.signs`,`결과 공유 ${(S.shares[i]||{}).date||""} ${(S.shares[i]||{}).what||""}`); } else { const i=+(document.getElementById("sgTbm")||{}).value; const L=tbmList(); sgSheet(`tbm.${S.tbm.indexOf(L[i])}.signs`,`TBM ${(L[i]||{}).date||""}`); } return; }

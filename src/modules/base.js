@@ -28,7 +28,7 @@ function baseMigrate(){ const from=+S.schema||1;
  const keep=JSON.stringify(S);
  try{ for(let v=from+1;v<=SCHEMA;v++){ if(MIGS[v])MIGS[v](S); S.schema=v; } }
  catch(e){ logErr("자료 변환",e); S=JSON.parse(keep); BASE_MSG="자료 형식을 새 버전으로 바꾸는 중 문제가 생겨 원래 자료를 그대로 두었습니다. 백업 파일을 받아 두세요."; mtBase(); return; }
- { const K0=JSON.parse(keep); if(BOOTING&&K0._saved&&hasData(K0)) snapAdd(`자료 버전 ${from} → ${SCHEMA} 변환 전`,keep); }
+ { const K0=JSON.parse(keep); if(BOOTING&&K0._saved&&hasData(K0)) snapAdd(`자료 버전 ${from} → ${SCHEMA} 변환 전`,keep).catch(e=>logErr("버전 변환 전 복원 지점",e)); }
  mtBase(); }
 // ─ 칸별 수정 시각 (_mt) ─ 배열 중 id가 있는 항목은 '#id', 없는 항목은 '@번호'로 표시해 기기마다 순서가 달라도 같은 칸을 찾음
 const MT_SKIP=new Set(["ui","_mt","_saved","schema","_sync","_del","archive"]);
@@ -74,18 +74,18 @@ async function snapRestore(id){ try{ const str=await idbK("get",KEY+"|snap|"+id)
  catch(e){ logErr("복원",e); alert("되돌리지 못했습니다: "+e.message); } }
 async function snapDownload(id){ const str=await idbK("get",KEY+"|snap|"+id).catch(()=>null); if(!str){ alert("복원 지점을 읽지 못했습니다."); return; } download(new Blob([str],{type:"application/json"}),`복원지점_${id}.json`); }
 // 큰 변경 직전에 부르는 공용 함수 (가져오기·병합·예시·초기화·엑셀 반영·변경분 반영)
-function beforeBig(label){ if(hasData(S))snapAdd(label); }
+function beforeBig(label){ if(hasData(S))snapAdd(label).catch(e=>logErr("복원 지점",e)); }
 // ─ 복원 지점·기능·오류 카드 (저장·내보내기 화면) ─
 let SNAPS=null;
-function baseCards(){ if(SNAPS===null){ SNAPS=[]; snapList().then(L=>{ SNAPS=L; if(S.ui.tab==="data")render(); }); }
+function baseCards(){ if(SNAPS===null){ SNAPS=[]; snapList().then(L=>{ SNAPS=L; if(S.ui.tab==="data")render(); }).catch(e=>logErr("복원 지점 목록",e)); }
  const fm=t=>{ const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
  return `<div class="card"><h4>복원 지점 (자동 보관)</h4><p>자료를 크게 바꾸기 직전(백업·제출 파일·엑셀·변경분 불러오기, 예시 자료, 모두 지우기, 버전 변환)과 하루 첫 실행 때 이 기기에 자동으로 보관합니다. 잘못 반영했을 때 이 시점으로 되돌릴 수 있습니다.</p>
  ${DB?(SNAPS.length?`<table class="bt"><tr><th>시각</th><th>내용</th><th>크기</th><th></th></tr>${SNAPS.map(x=>`<tr><td class="nw">${fm(x.at)}</td><td>${esc(x.label)}</td><td class="nw">${x.kb>1024?(x.kb/1024).toFixed(1)+" MB":x.kb+" KB"}</td><td class="nw"><button class="btn" data-snapgo="${x.id}">되돌리기</button> <button class="btn" data-snapdl="${x.id}">파일</button></td></tr>`).join("")}</table>`:`<p class="memo">아직 보관된 지점이 없습니다.</p>`):`<p class="memo">이 브라우저에서는 복원 지점을 보관할 수 없습니다. 백업 파일을 자주 받아 두세요.</p>`}</div>
  <div class="card"><h4>새 기능 켜기·끄기 (이 기기만)</h4><p>새로 추가된 기능이 이 기기에서 불편하거나 문제가 있으면 꺼 둘 수 있습니다. 꺼도 입력 자료는 지워지지 않습니다.</p>${Object.entries(FEATS).map(([k,l])=>`<label class="chk"><input type="checkbox" data-feat="${k}" ${feat(k)?"checked":""}> ${esc(l)}</label>`).join("")}</div>
  ${ERRS.length?`<div class="card"><h4>오류 기록 (${ERRS.length})</h4><p>웹앱 안에서 난 오류를 기록해 둡니다. 문제를 알릴 때 이 내용을 함께 보내 주세요. 입력 자료와는 관계없습니다.</p><textarea readonly rows="5" style="font-size:11px">${esc(ERRS.map(e=>`[${e.at}] ${e.where}: ${e.m}`).join("\n\n"))}</textarea><div class="row"><button class="btn" data-errclr="1">기록 지우기</button></div></div>`:""}`; }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-snapgo],[data-snapdl],[data-errclr]"); if(!b)return;
- if(b.dataset.snapgo){ const x=(SNAPS||[]).find(s=>s.id===b.dataset.snapgo); if(x&&confirm(`'${x.label}' 시점의 자료로 되돌릴까요? 지금 자료는 복원 지점에 따로 보관됩니다.`)){ snapRestore(x.id).then(()=>{ SNAPS=null; render(); }); } }
- if(b.dataset.snapdl)snapDownload(b.dataset.snapdl);
+ if(b.dataset.snapgo){ const x=(SNAPS||[]).find(s=>s.id===b.dataset.snapgo); if(x&&confirm(`'${x.label}' 시점의 자료로 되돌릴까요? 지금 자료는 복원 지점에 따로 보관됩니다.`)){ snapRestore(x.id).then(()=>{ SNAPS=null; render(); }).catch(e=>logErr("복원",e)); } }
+ if(b.dataset.snapdl)snapDownload(b.dataset.snapdl).catch(e=>logErr("복원 지점 받기",e));
  if(b.dataset.errclr){ ERRS=[]; try{ localStorage.removeItem(EKEY()); }catch(_){} render(); } },true);
 document.addEventListener("change",e=>{ const k=e.target.dataset&&e.target.dataset.feat; if(!k)return; featSet(k,e.target.checked); if(k==="fv"&&!e.target.checked&&typeof fvClose==="function"&&document.getElementById("fv"))fvClose(); render(); },true);
 /*BASE-END*/

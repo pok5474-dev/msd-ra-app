@@ -75,7 +75,7 @@ function xiApply(){ XI_UNDO=JSON.stringify(S); let n=0;
   delete o.pick; o.via="엑셀 입력"; o.date=c.date||today(); t[c.tool]=o; n++; });
  S.ui.xiMsg=`엑셀에서 ${n}개 항목(평가 점수·위험성평가)을 반영했습니다 (${today()}).`; XI=null; xiRender(); save(); render(); }
 document.addEventListener("change",e=>{ const d=e.target.dataset||{};
- if(d.xifile!=null){ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(f)xiLoad(f); return; }
+ if(d.xifile!=null){ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(f)xiLoad(f).catch(e=>logErr("엑셀 불러오기",e)); return; }
  if(!XI)return;
  if(d.xion!=null){ XI.changes[+d.xion].on=e.target.checked; xiRender(); }
  if(d.xiall!=null){ XI.changes.filter(c=>c.diffs.length||XI.clear).forEach(c=>c.on=e.target.checked); xiRender(); }

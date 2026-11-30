@@ -43,5 +43,5 @@ async function phShrinkAll(){ const st=phStats(); if(!st.n){ alert("저장된 �
 function phCard(){ const st=phStats(); if(!st.n)return "";
  return `<div class="card"><h4>사진 용량</h4><p>저장된 사진 <b>${st.n}장 · ${st.mb.toFixed(1)} MB</b>${st.big?` (큰 사진 ${st.big}장)`:""}. 휴대폰 저장 공간이나 백업 파일이 커지면 사진을 다시 줄이세요. 사진을 지우지는 않습니다.</p><div class="row"><button class="btn" data-phshrink="1">사진 다시 줄이기</button></div>${S.ui.phMsg?`<p class="memo"><b>${esc(S.ui.phMsg)}</b></p>`:""}</div>`; }
 HOOK.data.splice(2,0,["사진 용량",phCard]);
-document.addEventListener("click",e=>{ if(e.target.closest("[data-phshrink]"))phShrinkAll(); },true);
+document.addEventListener("click",e=>{ if(e.target.closest("[data-phshrink]"))phShrinkAll().catch(e=>logErr("사진 줄이기",e)); },true);
 /*FP-END*/
