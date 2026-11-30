@@ -1,3 +1,4 @@
+const xlStripQ=t=>{ let a=0,b=t.length; while(a<b&&t[a]==="'")a++; while(b>a&&t[b-1]==="'")b--; return t.slice(a,b); };
 // ── 파일 내보내기 공통 (XLSX · DOCX · HWPX) ──
 const XBAD=/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/g;
 const xe=s=>String(s??"").replace(XBAD,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -17,11 +18,11 @@ const fileBase=()=>`유해요인조사_위험성평가_${(S.site.name||"사업�
 function isoNow(){ return new Date().toISOString().replace(/\.\d+Z$/,"Z"); }
 // ─ XLSX (공유 문자열·통합문서 보기·문서 속성 포함 — Excel·한셀 호환) ─
 const col=n=>{let s="";n++;while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;};
-function sheetNames(list){ const used=new Set(); return list.map(n=>{ let b=String(n||"시트").replace(/[\\/?*\[\]:]/g," ").replace(/^'+|'+$/g,"").trim().slice(0,31)||"시트", x=b, k=2; while(used.has(x.toLowerCase())){ const suf=` (${k++})`; x=b.slice(0,31-suf.length)+suf; } used.add(x.toLowerCase()); return x; }); }
+function sheetNames(list){ const used=new Set(); return list.map(n=>{ let b=xlStripQ(String(n||"시트").replace(/[\\/?*\[\]:]/g," ")).trim().slice(0,31)||"시트", x=b, k=2; while(used.has(x.toLowerCase())){ const suf=` (${k++})`; x=b.slice(0,31-suf.length)+suf; } used.add(x.toLowerCase()); return x; }); }
 function writeXlsx(sh){ const sst=[], idx=new Map(); const si=v=>{ let t=String(v).replace(XBAD,""); if(t.length>32000)t=t.slice(0,32000)+"…"; if(!idx.has(t)){idx.set(t,sst.length);sst.push(t);} return idx.get(t); };
  const names=sheetNames(sh.map(s=>s[0]));
  const sheetXml=rows=>{ const nc=Math.max(1,...rows.map(r=>r.length)); const w=[...Array(nc)].map((_,j)=>Math.min(60,Math.max(8,...rows.map(r=>{const v=String(r[j]??"");return Math.max(...v.split("\n").map(l=>l.length))*1.7;}))));
-  const body=rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>{const ref=col(j)+(i+1),s=i===0?' s="1"':' s="2"'; if(v===""||v==null)return `<c r="${ref}"${s}/>`; if(typeof v==="number"&&isFinite(v))return `<c r="${ref}"${s}><v>${v}</v></c>`; if(typeof v==="boolean")return `<c r="${ref}"${s} t="s"><v>${si(v?"○":"")}</v></c>`; return `<c r="${ref}"${s} t="s"><v>${si(v)}</v></c>`;}).join("")}</row>`).join("");
+  const body=rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>{const ref=col(j)+(i+1),s=i===0?' s="1"':' s="2"'; if(v===""||v==null)return `<c r="${ref}"${s}/>`; if(typeof v==="number"&&Number.isFinite(Number(v)))return `<c r="${ref}"${s}><v>${v}</v></c>`; if(typeof v==="boolean")return `<c r="${ref}"${s} t="s"><v>${si(v?"○":"")}</v></c>`; return `<c r="${ref}"${s} t="s"><v>${si(v)}</v></c>`;}).join("")}</row>`).join("");
   const last=col(nc-1)+Math.max(1,rows.length);
   return XH+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0">${rows.length>1?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/>':'<selection activeCell="A1" sqref="A1"/>'}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${w.map((x,j)=>`<col min="${j+1}" max="${j+1}" width="${x.toFixed(1)}" customWidth="1"/>`).join("")}</cols><sheetData>${body}</sheetData><pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.3" footer="0.3"/></worksheet>`; };
  const sheets=sh.map(s=>sheetXml(s[1].length?s[1]:[[""]]));

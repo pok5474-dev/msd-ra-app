@@ -3,7 +3,7 @@ let FV=null;
 const FV_A=["매우 쉬움","쉬움","약간 힘듦","힘듦","매우 힘듦"], FV_B=["아주 가끔","가끔","자주","계속","초과근무"];
 const FV_Bd=["2개월마다 1~2회","하루 또는 주 2~3일","1일 4시간","1일 4시간 이상","1일 8시간 이상"];
 const fvShort=s=>String(s||"").split(" (")[0];
-const fvDetail=s=>{ const m=/\(([^)]*)\)/.exec(String(s||"")); return m?m[1]:""; };
+const fvDetail=s=>{ const t=String(s||""), a=t.indexOf("("), b=a<0?-1:t.indexOf(")",a+1); return b<0?"":t.slice(a+1,b); };
 function fvRows(){ let rows=riskRows(); if(FV.proc)rows=rows.filter(r=>r.pid===FV.proc);
  if(FV.only)rows=rows.filter(r=>{ const s=rStatus(r); return s&&s!=="완료"&&s!=="진행 중"; });
  const tids=typeof tdFvIds==="function"&&feat("todo")?tdFvIds():null; if(tids)rows=rows.filter(r=>tids.includes(r.id));
@@ -70,7 +70,7 @@ document.addEventListener("click",e=>{ const q=s=>e.target.closest(s); let x;
  if((x=q("[data-fvdone]"))){ setP(x.dataset.fvdone+".P",today()); save(); fvRender(true); return; }
  if((x=q("[data-fvphdel]"))){ const [id,k]=x.dataset.fvphdel.split("|"); if(!confirm("사진을 지울까요?"))return; const ph=S.risk.photos[id]||{}; delete ph[k]; delete ph[k+"Cap"]; save(); fvRender(true); return; } },true);
 document.addEventListener("input",e=>{ if(!FV)return; const d=e.target.dataset||{};
- if(d.fvk){ let v=e.target.value; if(d.fvn&&v!==""&&!isNaN(+v))v=+v; setP(d.fvk,v); save(); if(e.target.tagName==="SELECT"||e.target.type==="date")fvRender(true); return; }
+ if(d.fvk){ let v=e.target.value; if(d.fvn&&v!==""&&!Number.isNaN(+v))v=+v; setP(d.fvk,v); save(); if(e.target.tagName==="SELECT"||e.target.type==="date")fvRender(true); return; }
  if(d.fvq!=null){ FV.q=e.target.value; fvRender(true); } },true);
 document.addEventListener("change",e=>{ if(!FV)return; const d=e.target.dataset||{};
  if(d.fvproc!=null){ FV.proc=e.target.value; fvRender(); return; }

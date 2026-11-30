@@ -7,7 +7,7 @@ function cliCalc(main,kg,subs,dur){ const all=[Object.assign({name:"주 들기",
   const FI=23*r.HM*r.VM*r.DM*r.AM*r.CM; L.push({x,r,F:Math.max(+x.F,0.2),FIRWL:FI,STRWL:r.RWL,FILI:FI>0?+x.kg/FI:Infinity,STLI:r.RWL>0?+x.kg/r.RWL:Infinity}); }
  L.sort((a,b)=>b.STLI-a.STLI); let CLI=L[0].STLI, cum=L[0].F;
  for(let k=1;k<L.length;k++){ const V=+L[k].x.V, f1=fm(cum+L[k].F,dur,V), f0=fm(cum,dur,V); L[k].inc=(f1>0&&f0>0)?L[k].FILI*(1/f1-1/f0):Infinity; CLI+=L[k].inc; cum+=L[k].F; }
- const lv=!isFinite(CLI)?"고위험 (빈도 한계 초과 — 작업 재설계)":CLI<=1?"안전 (CLI≤1)":CLI<=3?"위험 증가 (1<CLI≤3)":"고위험 (CLI>3)";
+ const lv=!Number.isFinite(Number(CLI))?"고위험 (빈도 한계 초과 — 작업 재설계)":CLI<=1?"안전 (CLI≤1)":CLI<=3?"위험 증가 (1<CLI≤3)":"고위험 (CLI>3)";
  return {ok:true,n:L.length,list:L,CLI,lv,Fsum:cum}; }
 function nleJob(t){ if(!t||!t.nle)return null; const subs=t.nle.sub||[]; if(!subs.length){ const r=nle(t.nle,t.kg); return r?Object.assign({cli:false},r):null; }
  const c=cliCalc(t.nle,t.kg,subs,t.nle.dur); const r=nle(t.nle,t.kg)||{}; return c.ok?Object.assign({},r,{cli:true,LI:c.CLI,lv:c.lv,n:c.n,C:c}):Object.assign({},r,{cli:true,LI:null,lv:"복합 들기 입력 중 (빈 항목 있음)",n:c.n}); }
@@ -53,7 +53,7 @@ function nwMulti(){ if(NW.sub!=null)return `<p class="nw-p">저장하면 주 들
  return `<div class="nw-multi"><div class="nw-lab">무게·위치가 다른 들기가 또 있나요? (복합 작업)</div><p class="nw-u">한 작업 안에서 여러 물건이나 여러 높이로 드는 경우 각각 넣으면 <b>복합 들기 지수(CLI)</b>로 판정합니다.</p>
  ${subs.map((x,i)=>{ const r=nle(Object.assign({},x,{dur:main.dur}),x.kg); return `<div class="nw-sub"><span><b>${i+2}. ${esc(x.name||"추가 들기")}</b><small>${esc(x.kg??"")}kg · ${esc(x.F??"")}회/분${r&&r.RWL!=null?` · 단독 LI ${fmt(+x.kg/r.RWL)}`:" · 빈 항목 있음"}</small></span><button data-nwsub="${i}">수정</button><button data-nwsubdel="${i}">삭제</button></div>`; }).join("")}
  <button class="nw-add" data-nwsub="new">+ 다른 들기 추가</button>
- ${c?(c.ok?`<div class="nw-big ${c.CLI>3?"bad":c.CLI>1?"mid":"ok"}"><div>복합 들기 지수 CLI <b>${isFinite(c.CLI)?fmt(c.CLI):"∞"}</b> (들기 ${c.n}개, 합계 ${fmt(c.Fsum)}회/분)</div><div>${esc(c.lv)}</div></div>`:`<div class="st-bar warn">추가 들기에 빈 항목이 있어 CLI를 계산하지 못했습니다.</div>`):""}</div>`; }
+ ${c?(c.ok?`<div class="nw-big ${c.CLI>3?"bad":c.CLI>1?"mid":"ok"}"><div>복합 들기 지수 CLI <b>${Number.isFinite(Number(c.CLI))?fmt(c.CLI):"∞"}</b> (들기 ${c.n}개, 합계 ${fmt(c.Fsum)}회/분)</div><div>${esc(c.lv)}</div></div>`:`<div class="st-bar warn">추가 들기에 빈 항목이 있어 CLI를 계산하지 못했습니다.</div>`):""}</div>`; }
 function nwRender(){ let el=document.getElementById("nw"); if(!NW){ if(el)el.remove(); if(!document.getElementById("fv")&&!document.getElementById("pw"))document.body.style.overflow=""; return; }
  if(!el){ el=document.createElement("div"); el.id="nw"; document.body.appendChild(el); } document.body.style.overflow="hidden";
  const t=nwCur(), k=NW_STEPS[NW.i], {r}=nwCalc(); const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.nwk;

@@ -2,7 +2,7 @@
 const QRGEN=(function(){ /*QRLIB*/ return typeof qrcode!=="undefined"?qrcode:null; })();
 function qrSvg(text,cell=4){ try{ const q=QRGEN(0,"M"); q.addData(text); q.make(); return q.createSvgTag({cellSize:cell,margin:2,scalable:true}); }catch(e){ logErr("QR",e); return ""; } }
 const DEFAULT_APP_URL="https://pok5474-dev.github.io/msd-ra-app/";
-function appUrl(){ const u=(S.site&&S.site.appUrl)||""; if(u)return u.replace(/#.*$/,""); return ONWEB?location.origin+location.pathname:DEFAULT_APP_URL; }
+function appUrl(){ const u=(S.site&&S.site.appUrl)||""; if(u)return u.split("#")[0]; return ONWEB?location.origin+location.pathname:DEFAULT_APP_URL; }
 const procUrl=pid=>appUrl()+"#proc-"+encodeURIComponent(pid);
 // 게시용: 근로자 게시판에 붙이는 크기 — '상'·'중' 위험과 감소대책·담당·기한·진행
 function pstRows(pid){ const pn=pid?procName(pid):null; return riskRows().filter(r=>(r.J==="상"||r.J==="중")&&(!pn||r.proc===pn)).sort((a,b)=>(a.J==="상"?0:1)-(b.J==="상"?0:1)||String(a.id).localeCompare(String(b.id))); }

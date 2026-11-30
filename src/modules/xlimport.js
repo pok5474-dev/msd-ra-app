@@ -17,7 +17,7 @@ function xiParse(book){ const changes=[], errors=[], unknown=[], kept=[]; let ro
     if(ty==="t"||ty==="w"){ vals[k]=String(v).trim(); return; }
     if(Array.isArray(ty)&&typeof ty[0]==="number"){ const n=+v; if(!Number.isInteger(n)||n<ty[0]||n>ty[1]){ errors.push(`${sh} ${L}${r}: '${v}'는 ${h} 범위가 아닙니다 — 건너뜀`); return; } vals[k]=n; return; }
     if(Array.isArray(ty)){ v=String(v).trim(); if(!ty.includes(v)){ errors.push(`${sh} ${L}${r}: '${v}'는 ${h} 목록에 없습니다 — 건너뜀`); return; } vals[k]=v; return; }
-    if(ty==="n"){ const n=+v; if(!isFinite(n)||n<0){ errors.push(`${sh} ${L}${r}: '${v}'는 숫자가 아닙니다 — 건너뜀`); return; } vals[k]=n; } });
+    if(ty==="n"){ const n=+v; if(!Number.isFinite(Number(n))||n<0){ errors.push(`${sh} ${L}${r}: '${v}'는 숫자가 아닙니다 — 건너뜀`); return; } vals[k]=n; } });
    const id=idv==null?"":String(idv).trim(); const t=id?S.tasks.find(x=>x.id===id&&x.name):null;
    if(!any&&!t)continue; if(any)rowsRead++;
    if(!t){ unknown.push(`${sh} ${r}행${id?` (작업 ID ${id})`:" (작업 ID 비어 있음)"}`); continue; }

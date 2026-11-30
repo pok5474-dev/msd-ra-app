@@ -10,8 +10,9 @@ h=h.replace('<hh:borderFills itemCnt="2">','<hh:borderFills itemCnt="4">')
 i=h.find('</hh:borderFills>'); h=h[:i]+bf3+bf4+h[i:]
 h=h.replace('</hh:styles></hh:refList>','</hh:styles><!--BINLIST--></hh:refList>'); assert '<!--BINLIST-->' in h
 s=R('Contents/section0.xml')
-m=re.search(r'^(.*?<hs:sec [^>]*>)(<hp:p id="0".*?</hp:ctrl></hp:run>)',s,re.S)
-secHead=m.group(1); firstP=m.group(2)
+a=s.index('<hs:sec '); a=s.index('>',a)+1; assert s.startswith('<hp:p id="0"',a)
+e=s.index('</hp:ctrl></hp:run>',a)+len('</hp:ctrl></hp:run>')
+secHead=s[:a]; firstP=s[a:e]
 hpf=R('Contents/content.hpf')
 hpf=re.sub(r'<opf:title/>','<opf:title>{{TITLE}}</opf:title>',hpf)
 hpf=hpf.replace('synthetic-fixture-author','{{AUTHOR}}')
