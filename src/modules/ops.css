@@ -1,0 +1,4 @@
+.st-bar.ops-late{background:#FDE2E1;border-color:#C00000;color:#7a0000}.st-bar.ops-late b{color:#C00000}
+.st-bar.ops-eve{background:#FFF4CE;border-color:#E0A800}
+.ops-err{border-left:4px solid #C00000}.ops-et{width:100%;font-size:12px}.ops-et th{white-space:normal}.ops-et .ops-m{word-break:break-all;color:#555}
+@media print{.ops-err,.st-bar.ops-late,.st-bar.ops-eve{display:none!important}}

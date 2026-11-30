@@ -35,6 +35,7 @@
 | 15 | post | 게시용 한 장·서명·공정 QR (QR: qrcode-generator, MIT) |
 | 16 | extras | 달력(.ics)·불편 알리기 |
 | 17 | guard | 내보내기 후 점검·자동 백업 폴더 |
+| 19 | ops | 운영 보강: 미전송 경과 경고(어제 이전 → 빨강, 16시 이후 → 퇴근 전 안내), 현장 기기 오류 기록을 변경분 파일에 실어 PC로 전달 |
 | 18 | rpdf | 보고서 PDF (워드·한글과 같은 docModel을 인쇄용 화면으로 그려 'PDF로 저장') |
 
 ## 고치는 방법 (규칙)
@@ -61,10 +62,18 @@ python3 /home/claude/web/build_pwa.py          # 게시본(deploy/site) + 배포
 ```bash
 cd tests/sim && python3 run.py        # 업종 8개 시나리오: 계산·판정·법정 항목·왕복·XSS
 cd tests/hcweb && python3 exp_all.py  # 엑셀·워드·한글 내보내기 5종 (전용판 자료 필요)
-# 기능별: pw, fv, xi, base, sync, todo, nw, tq, adm, cli, del, deploy, cyc, ty, pst, ex, guard, rpdf, slim
+# 기능별: pw, fv, xi, base, sync, todo, nw, tq, adm, cli, del, deploy, cyc, ty, pst, ex, guard, rpdf, ops, slim
 for d in pw fv xi base sync todo nw tq adm cli del deploy cyc ty pst ex; do (cd tests/$d && for f in t*.py rt*.py; do python3 $f; done); done
 ```
 
 - 모든 시험에서 `errs []`(화면 오류 없음)여야 한다.
 - 화면 복잡도: `tests/slim/measure.py`로 휴대폰 첫 작업 카드 위치(205px)·저장·내보내기 화면 길이(한 화면)를 확인한다.
 - 일부 시험은 사업장 전용판(`msd_ra_app_HC.html`)과 그 자료를 쓴다. 공개 저장소에는 그 자료가 없으므로, 담당자 PC의 백업 파일로 대체한다.
+
+
+## 조립 검사 (check_build.py)
+inject_all.sh 가 조립 직후 자동 실행. 실패하면 조립 전 html 로 되돌리고 멈춤.
+- 모듈 표식(/*XXX-END*/ 등) 정확히 한 번씩
+- inject_*.py 의 rep 로 끼워 넣은 내용이 두 번 이상 들어가지 않았는지
+- 같은 이름 function 중복, 스크립트 문법(node --check)
+- '주의'는 끼워 넣은 내용이 html 에서 바뀐 경우: html 을 직접 고쳤다면 inject 스크립트도 같이 고칠 것. 뒤 모듈이 일부러 고친 경우는 check_build_changed_ok.txt 에 앞 40자를 적음
