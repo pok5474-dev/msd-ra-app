@@ -415,6 +415,25 @@ body.simple .multi-sec{display:none}/*ADMIN-CSS-END*/
 #pck .pck-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}#pck .pck-h button{border:1px solid #c9d3df;background:#fff;border-radius:6px;padding:4px 10px}
 #pck .pck-i{border-top:1px dashed #e8d9a8;padding:6px 0}#pck .pck-ids{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#pck .pck-ids button{border:1px solid #9DC3E6;background:#F3F8FD;border-radius:12px;padding:2px 10px;font-size:12.5px;cursor:pointer}
 @media print{#pck{display:none}}/*GUARD-CSS-END*/
+/*RPDF-CSS*/#rpdf{display:none}
+@media print{
+body.rp-on>*:not(#rpdf){display:none!important}
+body.rp-on #rpdf{display:block;font:10pt/1.4 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#000;background:#fff}
+#rpdf .rp-t{font-size:17pt;text-align:center;margin:2mm 0 4mm;break-after:avoid;page-break-after:avoid}
+#rpdf h2{font-size:12.5pt;color:#1F3864;background:none;padding:0 0 1mm;border-bottom:1.2pt solid #1F3864;margin:5mm 0 2mm;break-after:avoid;page-break-after:avoid}
+#rpdf h3{font-size:11pt;color:#000;background:none;border:0;padding:0;margin:3mm 0 1.5mm;break-after:avoid;page-break-after:avoid}
+#rpdf p{margin:0 0 1.6mm}
+#rpdf .rp-s{font-size:8.5pt}#rpdf .rp-c{text-align:center}#rpdf .rp-b{font-size:14pt;font-weight:700}
+#rpdf .rp-pb{break-before:page;page-break-before:always;height:0}
+#rpdf table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 3mm}
+#rpdf .rp-tb th,#rpdf .rp-tb td{background-clip:padding-box;border:.6pt solid #808080;padding:1mm 1.4mm;font-size:8.5pt;vertical-align:middle;word-break:break-all;overflow-wrap:anywhere}
+#rpdf .rp-tb th{background:#D9E2F3;color:#000;white-space:normal;font-weight:700;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rpdf .rp-tb thead{display:table-header-group}
+#rpdf tr{break-inside:avoid;page-break-inside:avoid}
+#rpdf .rp-pics td{border:.6pt solid #808080;width:50%;text-align:center;vertical-align:top;padding:2mm}
+#rpdf .rp-pics img{max-width:100%;max-height:65mm;object-fit:contain}
+#rpdf .rp-cap{font-size:8.5pt;margin-top:1mm}#rpdf .rp-noimg{height:30mm;line-height:30mm;color:#666}
+}/*RPDF-CSS-END*/
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1F4E79">
@@ -2045,7 +2064,7 @@ function pckRender(){ const old=document.getElementById("pck"); if(old)old.remov
  const el=document.createElement("div"); el.id="pck"; el.className="card sl-wide"; if(card&&card.parentElement)card.parentElement.insertBefore(el,card.nextSibling); else document.getElementById("view").prepend(el); el.innerHTML=pckHtml(); el.scrollIntoView({block:"nearest"}); }
 function pckInline(){ return PCK?`<div id="pck" class="card sl-wide">${pckHtml()}</div>`:""; }
 function pckHtml(){ return `<div class="pck-h"><b>내보냈습니다 — 제출 전에 확인할 것 ${PCK.reduce((a,x)=>a+x.ids.length,0)}건</b><button data-pckx="1">닫기</button></div>${PCK.map(x=>`<div class="pck-i"><div><b>${esc(x.l)}</b> <span class="memo">${x.ids.length}건 · ${esc(x.tip)}</span></div><div class="pck-ids">${x.ids.slice(0,12).map(i=>`<button data-todo="${esc(i)}">${esc(i)}</button>`).join("")}${x.ids.length>12?`<span class="memo">외 ${x.ids.length-12}건</span>`:""}</div></div>`).join("")}<p class="memo">고친 뒤 다시 내보내면 됩니다. 이 안내는 보고서 내용에는 들어가지 않습니다.</p>`; }
-document.addEventListener("click",e=>{ const b=e.target.closest('[data-act="xlsx"],[data-act="docx"],[data-act="hwpx"]'); if(b&&feat("precheck")){ setTimeout(()=>{ try{ const L=pckIssues(); PCK=L.length?L:null; pckRender(); }catch(err){ logErr("내보내기 점검",err); } },50); return; }
+document.addEventListener("click",e=>{ const b=e.target.closest('[data-act="xlsx"],[data-act="docx"],[data-act="hwpx"],[data-rpdf]'); if(b&&feat("precheck")){ setTimeout(()=>{ try{ const L=pckIssues(); PCK=L.length?L:null; pckRender(); }catch(err){ logErr("내보내기 점검",err); } },50); return; }
  if(e.target.closest("[data-pckx]")){ PCK=null; pckRender(); return; }
  if(PCK&&e.target.closest("#pck [data-todo]")){ setTimeout(()=>{ PCK=null; pckRender(); },10); } });
 // 지정 폴더 자동 백업 — Chrome·Edge(PC)처럼 폴더 쓰기를 지원하는 브라우저에서만 보임
@@ -2087,6 +2106,36 @@ document.addEventListener("click",e=>{ const q=s=>e.target.closest(s);
  if(q("[data-abpick]")){ abPick().catch(e=>logErr("백업 폴더 지정",e)); return; } if(q("[data-abre]")){ abRegrant().catch(e=>logErr("백업 폴더 권한",e)); return; } if(q("[data-abnow]")){ abWrite("직접 저장").then(()=>render()).catch(e=>logErr("자동 백업",e)); return; } },true);
 { const t=setInterval(()=>{ if(!window.__ready)return; clearInterval(t); abInit().then(()=>{ if(AB.dir)render(); }).catch(e=>logErr("자동 백업 준비",e)); },300); }
 /*GUARD-END*/
+// ── 보고서 PDF (RPDF): 워드·한글과 같은 docModel()을 인쇄용 화면으로 그려 브라우저의 'PDF로 저장'으로 받음
+// 앱 안에서 인쇄하므로 팝업 차단·홈 화면 앱(아이폰)에서도 동작. 글꼴은 기기 글꼴을 써서 한글이 깨지지 않음
+function rpImg(im){ if(!im||!im.bytes)return ""; let s=""; const u=im.bytes; for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return `data:image/${im.ext==="png"?"png":"jpeg"};base64,${btoa(s)}`; }
+function rpCell(t){ return esc(t).replace(/\n/g,"<br>"); }
+function rpHtml(B){ return B.map(b=>{
+  if(b.t==="title")return `<h1 class="rp-t">${rpCell(b.text)}</h1>`;
+  if(b.t==="h")return b.lv===1?`<h2>${rpCell(b.text)}</h2>`:`<h3>${rpCell(b.text)}</h3>`;
+  if(b.t==="p")return `<p class="${[b.small?"rp-s":"",b.center?"rp-c":"",b.big?"rp-b":""].filter(Boolean).join(" ")}">${rpCell(b.text)}</p>`;
+  if(b.t==="pb")return `<div class="rp-pb"></div>`;
+  if(b.t==="table"){ const tw=b.w.reduce((a,c)=>a+c,0)||1; return `<table class="rp-tb"><colgroup>${b.w.map(x=>`<col style="width:${(x/tw*100).toFixed(2)}%">`).join("")}</colgroup><thead><tr>${b.head.map(h=>`<th>${rpCell(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${rpCell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+  if(b.t==="pics")return `<table class="rp-pics"><tr>${b.items.map(it=>{ const src=rpImg(it.img); return `<td>${src?`<img src="${src}" alt="">`:`<div class="rp-noimg">사진 없음</div>`}<div class="rp-cap">${rpCell(it.cap||"")}</div></td>`; }).join("")}</tr></table>`;
+  return ""; }).join(""); }
+let RP_DONE=null;
+function rpClean(){ if(RP_DONE){ const f=RP_DONE; RP_DONE=null; f(); } }
+function rpPrint(){ rpClean(); let B; try{ B=docModel(); }catch(e){ logErr("보고서 PDF",e); alert("보고서를 만들지 못했습니다. 저장·내보내기 화면의 오류 기록을 확인해 주세요."); return; }
+ let el=document.getElementById("rpdf"); if(!el){ el=document.createElement("div"); el.id="rpdf"; document.body.appendChild(el); }
+ el.innerHTML=rpHtml(B);
+ const pg=document.createElement("style"); pg.id="rpPage"; pg.textContent="@page{size:A4 landscape;margin:10mm}"; document.head.appendChild(pg);
+ const t0=document.title; document.title=`${(S.site.name||"사업장").replace(/[\\/:*?"<>|]/g," ").trim()}_근골격계유해요인조사_위험성평가_보고서_${today()}`;
+ document.body.classList.add("rp-on");
+ RP_DONE=()=>{ document.body.classList.remove("rp-on"); el.innerHTML=""; pg.remove(); document.title=t0; };
+ const imgs=[...el.querySelectorAll("img")];
+ Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{ i.onload=i.onerror=r; }))).then(()=>setTimeout(()=>{ try{ window.print(); }catch(e){ logErr("보고서 PDF 인쇄",e); rpClean(); } },60)).catch(e=>logErr("보고서 PDF",e));
+}
+// 정리는 인쇄 창이 닫힌 뒤 첫 조작 때 함 — 안드로이드처럼 인쇄가 비동기인 브라우저에서 미리보기가 비지 않게.
+// 보고서는 인쇄용(@media print)에서만 보이므로 그동안 화면에는 영향 없음
+document.addEventListener("pointerdown",()=>{ if(RP_DONE)rpClean(); },true);
+document.addEventListener("keydown",()=>{ if(RP_DONE)rpClean(); },true);
+document.addEventListener("click",e=>{ if(e.target.closest("[data-rpdf]"))rpPrint(); });
+/*RPDF-END*/
 function migrate(){ if(!S.notes)S.notes={}; (S.risk.other||[]).forEach(o=>{ const m=OLDCAT[o.cat]; if(m){ o.cat=m[0]; if(!o.acc)o.acc=m[1]; } }); if(!S.risk.photos)S.risk.photos={}; if(!S.ui.open)S.ui.open={}; baseMigrate(); }
 const rStatus=r=>noPlan(r)?"대책 미수립":overdue(r)?"목표일 경과":badAccept(r)?"상 등급 수용 불가":needAccept(r)?"잔여 위험 수용 미결정":r.m.P?"완료":r.m.K?"진행 중":"";
 const overdue=r=>r.m.O&&!r.m.P&&r.m.O<today();
@@ -2192,7 +2241,7 @@ V.summary=()=>{ const ts=validTasks(), rows=riskRows(); const tot=sumSymp("resp"
  ${complianceTable()}
  <h3>미완료·대책 필요 항목 (위험성평가에서 자동 추출 — 등급·위험성 높은 순)</h3>${(()=>{const GR={"상":0,"중":1,"하":2}; const L=rows.filter(r=>noPlan(r)||overdue(r)||needAccept(r)||badAccept(r)||((r.J==="상"||r.J==="중")&&r.m.K&&!r.m.P)).sort((x,y)=>(GR[x.J]??3)-(GR[y.J]??3)||(+y.I||0)-(+x.I||0)||String(x.m.O||"9999").localeCompare(String(y.m.O||"9999")));
  return L.length?`<div class="wrap"><table style="width:100%"><tr><th>번호</th><th>부서·라인</th><th>공정</th><th>세부 작업</th><th>등급</th><th>위험성</th><th>감소대책</th><th>담당</th><th>목표일</th><th>상태</th></tr>${L.map(r=>{const st=noPlan(r)?"대책 미수립":overdue(r)?"목표일 경과":badAccept(r)?"상 등급 수용 불가":needAccept(r)?"잔여 위험 수용 미결정":"진행 중";return `<tr><td class="auto b">${r.id}</td><td class="auto l">${esc(deptName(deptOf(r.pid)))}</td><td class="auto l">${esc(r.proc)}</td><td class="auto l">${esc(r.task)}</td><td class="auto g-${r.J}">${r.J}</td><td class="auto b">${r.I}</td><td class="auto l">${esc(r.m.K)}</td><td class="auto">${esc(r.m.N)}</td><td class="auto">${esc(r.m.O)}</td><td class="auto ${st==="진행 중"||st.startsWith("잔여")?"g-중":"g-상"}">${st}</td></tr>`}).join("")}</table></div>`:"<p>미완료 항목이 없습니다.</p>"})()}${deptTable()}${historyView()}`; };
-V.data=()=>{ const parts={exp:`<div class="card"><h4>보고서·엑셀 내보내기</h4><p><b>엑셀(.xlsx)</b> — 모든 양식을 시트별로 담습니다(계산 결과 포함, 사진 제외). 기록 보존(3년)용.<br><b>워드(.docx) · 한글(.hwpx)</b> — 제출·결재용 보고서 형식(가로 A4)으로 사업장 개요, 종합 의견, 유해요인조사, 위험성평가표, 개선 전후 사진, 근로자 참여 기록을 담습니다. 한글 2014 이상에서 열립니다.</p><div class="row"><button class="btn p" data-act="xlsx">엑셀 (.xlsx)</button> <button class="btn p" data-act="docx">워드 (.docx)</button> <button class="btn p" data-act="hwpx">한글 (.hwpx)</button></div></div>`,xi:`<div class="card" id="xicard"><h4>엑셀에서 다시 불러오기 (점수·위험성평가)</h4><p>이 웹앱에서 내보낸 엑셀의 <b>RULA·REBA·NLE 시트</b>(점수)와 <b>위험성평가 시트</b>(감소대책·담당·목표일·완료일·개선 후 점수·남은 위험 수용)에 적은 내용을 <b>작업 ID·번호</b> 기준으로 다시 가져옵니다. 반영 전에 바뀌는 칸과 점수 변화를 보여 주며, 반영할 작업을 고를 수 있습니다. 엑셀에서 비워 둔 칸은 기본적으로 웹앱 값을 유지합니다.</p><div class="row"><label class="btn p">엑셀(.xlsx) 선택<input type="file" accept=".xlsx" data-xifile="1" style="display:none"></label>${XI_UNDO?`<button class="btn" data-xiundo="1">방금 반영 되돌리기</button>`:""}</div>${S.ui&&S.ui.xiMsg?`<p class="memo" style="color:#1F4E79"><b>${esc(S.ui.xiMsg)}</b></p>`:""}</div>`,backup:`<div class="card"><h4>백업 파일</h4><p>사진까지 포함한 전체 입력을 .json 파일 하나로 저장합니다. 보관용이자 <b>휴대폰에 처음 자료를 넣을 때</b> 보내는 파일입니다.</p><button class="btn p" data-act="backup">백업 파일 받기</button> <label class="btn">백업 불러오기<input type="file" accept=".json,application/json" data-import="1" style="display:none"></label></div>`,sample:`<div class="card"><h4>예시 자료 · 초기화</h4><p>업종별 예시 자료(가상의 검증용 표본)를 불러와 화면을 둘러볼 수 있습니다. 불러오면 현재 입력이 바뀌니 먼저 백업하세요.</p><select id="sampleKind" style="margin-bottom:6px">${Object.entries(SAMPLES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><div class="row"><button class="btn" data-act="sample">예시 자료 불러오기</button> <button class="btn d" data-act="reset">모두 지우기</button></div></div>`,multi:`<div class="multi-sec"><h3>여러 담당자가 나눠 입력하기 (부서별 제출 → 병합)</h3>
+V.data=()=>{ const parts={exp:`<div class="card"><h4>보고서·엑셀 내보내기</h4><p><b>엑셀(.xlsx)</b> — 모든 양식을 시트별로 담습니다(계산 결과 포함, 사진 제외). 기록 보존(3년)용.<br><b>워드(.docx) · 한글(.hwpx)</b> — 제출·결재용 보고서 형식(가로 A4)으로 사업장 개요, 종합 의견, 유해요인조사, 위험성평가표, 개선 전후 사진, 근로자 참여 기록을 담습니다. 한글 2014 이상에서 열립니다.</p><div class="row"><button class="btn p" data-act="xlsx">엑셀 (.xlsx)</button> <button class="btn p" data-act="docx">워드 (.docx)</button> <button class="btn p" data-act="hwpx">한글 (.hwpx)</button> <button class="btn p" data-rpdf="1">보고서 PDF</button></div><p class="memo">보고서 PDF — 인쇄 창이 뜨면 대상(프린터)을 <b>'PDF로 저장'</b>으로 고르세요. 휴대폰에서도 됩니다 (아이폰: 공유 → 프린트 → 공유 → 파일에 저장).</p></div>`,xi:`<div class="card" id="xicard"><h4>엑셀에서 다시 불러오기 (점수·위험성평가)</h4><p>이 웹앱에서 내보낸 엑셀의 <b>RULA·REBA·NLE 시트</b>(점수)와 <b>위험성평가 시트</b>(감소대책·담당·목표일·완료일·개선 후 점수·남은 위험 수용)에 적은 내용을 <b>작업 ID·번호</b> 기준으로 다시 가져옵니다. 반영 전에 바뀌는 칸과 점수 변화를 보여 주며, 반영할 작업을 고를 수 있습니다. 엑셀에서 비워 둔 칸은 기본적으로 웹앱 값을 유지합니다.</p><div class="row"><label class="btn p">엑셀(.xlsx) 선택<input type="file" accept=".xlsx" data-xifile="1" style="display:none"></label>${XI_UNDO?`<button class="btn" data-xiundo="1">방금 반영 되돌리기</button>`:""}</div>${S.ui&&S.ui.xiMsg?`<p class="memo" style="color:#1F4E79"><b>${esc(S.ui.xiMsg)}</b></p>`:""}</div>`,backup:`<div class="card"><h4>백업 파일</h4><p>사진까지 포함한 전체 입력을 .json 파일 하나로 저장합니다. 보관용이자 <b>휴대폰에 처음 자료를 넣을 때</b> 보내는 파일입니다.</p><button class="btn p" data-act="backup">백업 파일 받기</button> <label class="btn">백업 불러오기<input type="file" accept=".json,application/json" data-import="1" style="display:none"></label></div>`,sample:`<div class="card"><h4>예시 자료 · 초기화</h4><p>업종별 예시 자료(가상의 검증용 표본)를 불러와 화면을 둘러볼 수 있습니다. 불러오면 현재 입력이 바뀌니 먼저 백업하세요.</p><select id="sampleKind" style="margin-bottom:6px">${Object.entries(SAMPLES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><div class="row"><button class="btn" data-act="sample">예시 자료 불러오기</button> <button class="btn d" data-act="reset">모두 지우기</button></div></div>`,multi:`<div class="multi-sec"><h3>여러 담당자가 나눠 입력하기 (부서별 제출 → 병합)</h3>
  <div class="note">① 보건관리자가 부서·공정을 등록한 뒤 '백업 파일'을 담당자에게 나눠 줍니다. ② 담당자는 그 파일을 불러오고, 아래 '작성자 코드'(예: A, B, 협력)를 정한 뒤 자기 부서만 입력합니다. 새로 만드는 번호에 코드가 붙어(예: A-T03) 다른 담당자와 겹치지 않습니다. ③ 담당자는 '부서별 제출 파일'을 받아 보건관리자에게 보냅니다. ④ 보건관리자가 '제출 파일 병합'으로 합치면 그 부서 자료만 교체·추가되고 다른 부서 자료는 그대로 남습니다.</div>
  <div class="home"><div class="card"><h4>작성자 코드</h4><p>이 기기에서 새로 만드는 공정·작업·위험 번호 앞에 붙습니다. 비워 두면 P01·T01처럼 붙지 않습니다.</p>${I("ui.myCode",{ph:"예: A (1라인 담당)"})}</div>
  <div class="card"><h4>부서별 제출 파일 받기</h4><p>선택한 부서의 공정·작업·근골격계 평가·위험성평가·TBM·사진만 담은 파일(.json)을 받습니다.</p>${I("ui.packDept",{list:deptList()})}<div class="row"><button class="btn p" data-act="pack">제출 파일 받기</button></div></div>

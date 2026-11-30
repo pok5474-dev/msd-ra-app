@@ -1,0 +1,19 @@
+#rpdf{display:none}
+@media print{
+body.rp-on>*:not(#rpdf){display:none!important}
+body.rp-on #rpdf{display:block;font:10pt/1.4 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#000;background:#fff}
+#rpdf .rp-t{font-size:17pt;text-align:center;margin:2mm 0 4mm;break-after:avoid;page-break-after:avoid}
+#rpdf h2{font-size:12.5pt;color:#1F3864;background:none;padding:0 0 1mm;border-bottom:1.2pt solid #1F3864;margin:5mm 0 2mm;break-after:avoid;page-break-after:avoid}
+#rpdf h3{font-size:11pt;color:#000;background:none;border:0;padding:0;margin:3mm 0 1.5mm;break-after:avoid;page-break-after:avoid}
+#rpdf p{margin:0 0 1.6mm}
+#rpdf .rp-s{font-size:8.5pt}#rpdf .rp-c{text-align:center}#rpdf .rp-b{font-size:14pt;font-weight:700}
+#rpdf .rp-pb{break-before:page;page-break-before:always;height:0}
+#rpdf table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 3mm}
+#rpdf .rp-tb th,#rpdf .rp-tb td{background-clip:padding-box;border:.6pt solid #808080;padding:1mm 1.4mm;font-size:8.5pt;vertical-align:middle;word-break:break-all;overflow-wrap:anywhere}
+#rpdf .rp-tb th{background:#D9E2F3;color:#000;white-space:normal;font-weight:700;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rpdf .rp-tb thead{display:table-header-group}
+#rpdf tr{break-inside:avoid;page-break-inside:avoid}
+#rpdf .rp-pics td{border:.6pt solid #808080;width:50%;text-align:center;vertical-align:top;padding:2mm}
+#rpdf .rp-pics img{max-width:100%;max-height:65mm;object-fit:contain}
+#rpdf .rp-cap{font-size:8.5pt;margin-top:1mm}#rpdf .rp-noimg{height:30mm;line-height:30mm;color:#666}
+}

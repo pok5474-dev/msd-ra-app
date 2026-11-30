@@ -1,5 +1,5 @@
-// 오프라인 실행용 (버전 f04d9f47e6) — 웹앱 파일이 바뀌면 이 번호가 바뀌어 새 버전 알림이 뜹니다
-const V="msdra-f04d9f47e6", ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+// 오프라인 실행용 (버전 fdf559c6a7) — 웹앱 파일이 바뀌면 이 번호가 바뀌어 새 버전 알림이 뜹니다
+const V="msdra-fdf559c6a7", ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{ e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS))); });
 self.addEventListener("activate",e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener("message",e=>{ if(e.data==="skip")self.skipWaiting(); });

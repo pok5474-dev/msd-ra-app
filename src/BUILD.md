@@ -35,6 +35,7 @@
 | 15 | post | 게시용 한 장·서명·공정 QR (QR: qrcode-generator, MIT) |
 | 16 | extras | 달력(.ics)·불편 알리기 |
 | 17 | guard | 내보내기 후 점검·자동 백업 폴더 |
+| 18 | rpdf | 보고서 PDF (워드·한글과 같은 docModel을 인쇄용 화면으로 그려 'PDF로 저장') |
 
 ## 고치는 방법 (규칙)
 
@@ -60,7 +61,7 @@ python3 /home/claude/web/build_pwa.py          # 게시본(deploy/site) + 배포
 ```bash
 cd tests/sim && python3 run.py        # 업종 8개 시나리오: 계산·판정·법정 항목·왕복·XSS
 cd tests/hcweb && python3 exp_all.py  # 엑셀·워드·한글 내보내기 5종 (전용판 자료 필요)
-# 기능별: pw, fv, xi, base, sync, todo, nw, tq, adm, cli, del, deploy, cyc, ty, pst, ex, guard, slim
+# 기능별: pw, fv, xi, base, sync, todo, nw, tq, adm, cli, del, deploy, cyc, ty, pst, ex, guard, rpdf, slim
 for d in pw fv xi base sync todo nw tq adm cli del deploy cyc ty pst ex; do (cd tests/$d && for f in t*.py rt*.py; do python3 $f; done); done
 ```
 
