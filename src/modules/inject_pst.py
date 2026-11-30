@@ -1,6 +1,6 @@
 p='/home/claude/web/msd_ra_app.html'; s=open(p).read()
 js=open('/home/claude/exp/post.js').read().rstrip('\n'); css=open('/home/claude/exp/post.css').read().rstrip('\n')
-js=js.replace('/*QRLIB*/',open('/home/claude/npmq/qr.min.js').read().replace('</','<\\/')+';')
+js=js.replace('/*QRLIB*/',open('/home/claude/npmq/qr.min.js').read().replace('return~~(o.length/2)','return Math.trunc(o.length/2)').replace('</','<\\/')+';')
 A='// ── ③ 게시용 한 장 (PST)'
 if A in s: a=s.index(A); b=s.index('/*PST-END*/')+len('/*PST-END*/'); s=s[:a]+js+s[b:]
 else: a=s.index('/*TY-END*/')+len('/*TY-END*/'); s=s[:a]+'\n'+js+s[a:]

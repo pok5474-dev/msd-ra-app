@@ -1,5 +1,5 @@
 // ── ③ 게시용 한 장 (PST) · 휴대폰 서명 (SG) · ⑤ 공정 QR (QR) ──
-const QRGEN=(function(){ /*QRLIB*/ return typeof qrcode!=="undefined"?qrcode:null; })(); // NOSONAR 외부 라이브러리(qrcode-generator, MIT) 압축본
+const QRGEN=(function(){ /*QRLIB*/ return typeof qrcode!=="undefined"?qrcode:null; })();
 function qrSvg(text,cell=4){ try{ const q=QRGEN(0,"M"); q.addData(text); q.make(); return q.createSvgTag({cellSize:cell,margin:2,scalable:true}); }catch(e){ logErr("QR",e); return ""; } }
 const DEFAULT_APP_URL="https://pok5474-dev.github.io/msd-ra-app/";
 function appUrl(){ const u=(S.site&&S.site.appUrl)||""; if(u)return u.replace(/#.*$/,""); return ONWEB?location.origin+location.pathname:DEFAULT_APP_URL; }
