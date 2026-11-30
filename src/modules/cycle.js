@@ -1,7 +1,7 @@
 // ── ① 업종 틀로 시작 (TPL) · 정기평가 이어 하기 (CYC) ──
 // 업종 틀: 예시 자료에서 '공정·작업·유해요인·대책 예시'만 남기고 점수·인원·이름·기록은 모두 비운 초안
 const TPL_AUTO=/*TPL-AUTO*/null/*TPL-AUTO-END*/;
-function tplList(){ const L=[]; if(TPL_AUTO)L.push(["auto",TPL_AUTO.label]); Object.entries(SAMPLES).forEach(([k,v])=>L.push([k,((t)=>{ const m=/\d[\d,]*명/.exec(t); return m?t.slice(0,m.index).trimEnd():t; })(v[0]).replace(/^\[.+?\]\s*/,"")])); return L; }
+function tplList(){ const L=[]; if(TPL_AUTO)L.push(["auto",TPL_AUTO.label]); Object.entries(SAMPLES).forEach(([k,v])=>L.push([k,((t)=>{ for(let k=t.indexOf("명");k>=0;k=t.indexOf("명",k+1)){ let j=k; while(j>0&&(t[j-1]===","||(t[j-1]>="0"&&t[j-1]<="9")))j--; while(j<k&&t[j]===",")j++; if(j<k)return t.slice(0,j).trimEnd(); } return t; })(v[0]).replace(/^\[.+?\]\s*/,"")])); return L; }
 function tplBuild(k){ const keep=(o,ks)=>{ const r={}; ks.forEach(x=>{ if(o&&o[x]!=null&&o[x]!=="")r[x]=JSON.parse(JSON.stringify(o[x])); }); return r; }, ex=v=>v?(String(v).startsWith("(예시)")?v:"(예시) "+v):"";
  const n=BLANK(); let src;
  if(k==="auto"){ src={site:{industry:TPL_AUTO.industry,group:TPL_AUTO.group},depts:TPL_AUTO.depts,procs:TPL_AUTO.procs,tasks:TPL_AUTO.tasks,risk:{msd:Object.fromEntries(Object.entries(TPL_AUTO.msdK).map(([i,K])=>[i,{K}])),other:TPL_AUTO.other},targets:TPL_AUTO.targets}; }
