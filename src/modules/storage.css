@@ -1,0 +1,4 @@
+.st-chip{display:inline-block;font-size:12px;font-weight:700;border-radius:12px;padding:2px 10px;margin-left:6px;vertical-align:middle}.st-chip.ok{background:#E2F0D9;color:#375623}.st-chip.new{background:#FFF4CC;color:#7a5c00}.st-chip.bad{background:#FDE2E1;color:#9B1C1C}
+.st-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13.5px}.st-bar.bad{background:#FDE2E1;color:#7a1010;border:1px solid #f3b4b0}.st-bar.warn{background:#FFF4CC;border:1px solid #f0dc8a}.st-bar .btn{padding:5px 12px}
+#fv .st-bar{margin:6px 10px;font-size:13px}#storecard b.ok{color:#375623}#storecard b.bad{color:#9B1C1C}#storecard details{margin-top:8px}
+#nojs{max-width:640px;margin:24px auto;padding:16px;border:2px solid #1F4E79;border-radius:10px;font:15px/1.6 sans-serif;color:#223;background:#F3F6FA}

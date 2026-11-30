@@ -1,0 +1,3 @@
+.dp-start{border:2px dashed #2E75B6;border-radius:10px;padding:14px;margin:10px;background:#F3F8FD;display:flex;flex-direction:column;gap:8px}.dp-start p{margin:0;font-size:14px;line-height:1.6}.dp-start .dp-big{font-size:16px;padding:12px;text-align:center}
+#view>.dp-start{margin:10px 0}
+#fv .dp-start .btn.p,.dp-start .btn.p{color:#fff;background:#1F4E79;border-color:#1F4E79}

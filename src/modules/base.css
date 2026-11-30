@@ -1,0 +1,4 @@
+body.nofeat-fv .fvbtn,body.nofeat-xi #xicard{display:none!important}
+.bt{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0}.bt th,.bt td{border:1px solid #dde3ea;padding:4px 6px;text-align:left;vertical-align:middle}.bt th{background:#F3F6FA;color:#223}.bt .nw{white-space:nowrap}.bt .btn{padding:3px 8px;font-size:12px}
+label.chk{display:flex;flex-direction:row;align-items:center;gap:6px;margin:4px 0;font-weight:400}label.chk input{width:18px;height:18px}
+.crash{border:2px solid #C00000;border-radius:8px;padding:12px;background:#FFF5F5}.crash pre{white-space:pre-wrap;font-size:11px;color:#600;max-height:160px;overflow:auto}

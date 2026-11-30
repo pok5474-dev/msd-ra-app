@@ -1,0 +1,26 @@
+#tq{position:fixed;inset:0;z-index:1000;background:#fff;display:flex;flex-direction:column;font-size:15px;color:#1b2733;overflow:hidden}
+#tq .nw-top{display:flex;align-items:center;gap:10px;background:#1F3864;color:#fff;padding:10px 12px}#tq .nw-top button{background:none;border:1px solid #9fb3c8;color:#fff;border-radius:8px;width:40px;height:40px;font-size:18px}
+#tq .nw-top div{display:flex;flex-direction:column;min-width:0}#tq .nw-top span{font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tq .nw-prog{display:flex;gap:4px;padding:8px 12px}#tq .nw-prog i{flex:1;height:5px;border-radius:3px;background:#dde3ea}#tq .nw-prog i.d{background:#9DC3E6}#tq .nw-prog i.c{background:#1F4E79}
+#tq .nw-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 14px 14px}#tq h3{font-size:16.5px;margin:6px 0 8px;color:#1F3864}
+#tq svg{width:100%;max-height:30vh;display:block;margin:0 auto 6px;background:#F7F9FC;border-radius:8px}
+#tq .nw-p{margin:6px 0 8px;line-height:1.6;font-size:14.5px}#tq .nw-u{font-size:12.5px;color:#667;margin:3px 0 8px}#tq .nw-lab{font-weight:700;margin:10px 0 4px}
+#tq .nw-in{width:100%;box-sizing:border-box;font-size:18px;padding:10px 12px;border:2px solid #b8c6d6;border-radius:8px;background:#FFFDF0}#tq .nw-in:disabled{background:#eef1f5;color:#556}
+#tq .nw-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}#tq .nw-row label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700}
+#tq .nw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#tq .nw-chips button{min-width:54px;min-height:44px;border:2px solid #b8c6d6;border-radius:8px;background:#fff;font:inherit;font-weight:700;color:#1F3864}
+#tq .nw-chips.col{flex-direction:column}#tq .nw-chips.col button{text-align:left;padding:8px 12px;display:flex;flex-direction:column}#tq .nw-chips small{font-weight:400;color:#556;font-size:12.5px;margin-top:2px}
+#tq .nw-chips button.on{background:#1F4E79;border-color:#1F4E79;color:#fff}#tq .nw-chips button.on small{color:#dfe9f5}
+#tq .nw-live{background:#EEF3FA;text-align:center;padding:8px;font-weight:700;color:#1F4E79;font-size:14px}
+#tq .nw-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #dde3ea}
+#tq .nw-foot button{min-height:50px;border-radius:10px;border:2px solid #2F75B5;background:#fff;font:inherit;font-weight:700;font-size:16px;color:#1F4E79}#tq .nw-foot button.p{background:#1F4E79;color:#fff;border-color:#1F4E79}#tq .nw-foot button:disabled{opacity:.4}
+#tq .nw-big{border-radius:10px;padding:12px;margin:6px 0 10px;text-align:center;line-height:1.7;background:#EEF3FA}#tq .nw-big b{font-size:20px}#tq .nw-big.ok{background:#E2F0D9}#tq .nw-big.mid{background:#FFF4CC}#tq .nw-big.bad{background:#FDE2E1}
+#tq .bt td,#tq .bt th{text-align:center}
+.tq-unused{display:block;margin-top:3px;font-size:11px;padding:2px 6px;border:1px solid #2F75B5;border-radius:4px;background:#fff;color:#1F4E79;cursor:pointer;white-space:nowrap}.tq-unused.done{background:#E2F0D9;border-color:#70AD47}
+@media print{#tq{display:none}}
+
+#tq .tq-list{display:flex;flex-direction:column;gap:6px}#tq .tq-it{display:flex;gap:10px;align-items:flex-start;border:2px solid #dde3ea;border-radius:10px;padding:8px 10px;font-weight:400;font-size:14px;line-height:1.45}
+#tq .tq-it.on{border-color:#2F75B5;background:#F3F8FD}#tq .tq-it input{width:22px;height:22px;flex:none;margin-top:2px}#tq .tq-it small{color:#556}#tq .tq-k{color:#375623!important}
+#tq .fv-g{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}#tq .fv-g상{background:#C00000;color:#fff}#tq .fv-g중{background:#FFC000}
+#tq .tq-img{max-width:100%;max-height:28vh;border-radius:8px;display:block;margin:4px 0}#tq .tq-cam{text-align:center;padding:12px;font-size:15px}#tq .btn.p{color:#fff}
+#tq select.nw-in{font-size:16px}
+#fv .tq-open{display:block;width:calc(100% - 20px);margin:6px 10px;min-height:44px;border:2px solid #70AD47;background:#F1F8EC;color:#375623;border-radius:10px;font:inherit;font-weight:700;font-size:15px}

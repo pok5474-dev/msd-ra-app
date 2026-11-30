@@ -1,0 +1,4 @@
+#pck{border:2px solid #E0A800;background:#FFFBEE;font-size:13.5px}
+#pck .pck-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}#pck .pck-h button{border:1px solid #c9d3df;background:#fff;border-radius:6px;padding:4px 10px}
+#pck .pck-i{border-top:1px dashed #e8d9a8;padding:6px 0}#pck .pck-ids{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#pck .pck-ids button{border:1px solid #9DC3E6;background:#F3F8FD;border-radius:12px;padding:2px 10px;font-size:12.5px;cursor:pointer}
+@media print{#pck{display:none}}
