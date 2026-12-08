@@ -452,6 +452,13 @@ body.rp-on #rpdf{display:block;font:10pt/1.4 "Malgun Gothic","맑은 고딕","Ap
 .pz-ok{color:#375623}.pz-ck{color:#9C5700;background:#FFF4CE}.pz-df{color:#9C0006;background:#FDE2E1}.pz-no{color:#666;background:#EEE}
 .pz-card{border-left:4px solid #7030A0}.pz-beta{font-size:11px;background:#7030A0;color:#fff;border-radius:8px;padding:1px 7px;vertical-align:middle}
 .pz-ly{background:#FDE2E1;color:#9C0006}
+.pz-prog{height:10px;background:#E3E8EF;border-radius:5px;margin:14px auto;max-width:420px;overflow:hidden}.pz-prog i{display:block;height:100%;background:#7030A0;transition:width .2s}
+.pz-vsum{font-size:14px;background:#F2F6FA;padding:10px;border-radius:8px;line-height:1.7;margin-bottom:8px}
+.pz-segs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pz-seg{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid #DDE3EA;border-radius:10px;padding:6px;background:#fff;cursor:pointer;font:inherit}.pz-seg:hover{border-color:#7030A0}
+.pz-seg img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px;background:#EEE}.pz-st{font-size:14px}.pz-sf{font-size:13px;color:#9C0006}
+.pz-ss{display:flex;gap:6px}.pz-ss i{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff}.pz-r{background:#C55A11}.pz-b{background:#7030A0}
+.pz-done{border-color:#548235;background:#F3F9EE}.pz-vbar{background:#F2F6FA;padding:6px;border-radius:8px;margin-bottom:8px;flex-wrap:wrap;gap:6px;align-items:center}
 @media print{#pz,.pz-card{display:none!important}}/*POSE-CSS-END*/
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2328,14 +2335,16 @@ function pzTable(tool){ const it=PZ_ITEMS[tool], sc=PZ.sc[tool], note=PZ.res[too
 function pzRender(){ let el=document.getElementById("pz"); if(!PZ){ if(el)el.remove(); return; }
  if(!el){ el=document.createElement("div"); el.id="pz"; document.body.appendChild(el); }
  const t=S.tasks[PZ.ti], A=PZ.A, r=Math.round;
- const body=PZ.err?`<div class="pz-msg pz-err">${PZ.err}</div>`:!PZ.A?`<div class="pz-msg">${esc(PZ.msg||"분석 중…")}</div>`:
+ const vbar=PZ.mode==="video"&&PZ.sel!=null&&PZ.F?(()=>{ const sg=PZ.segs[PZ.sel], k=sg.idx.indexOf(PZ.fi); return `<div class="row pz-vbar"><button class="btn" data-pzback="1">← 구간 목록</button><b>장면 ${pzMMSS(PZ.F[PZ.fi].t)}</b><span class="memo">(구간 ${pzMMSS(sg.s)}–${pzMMSS(sg.e)}, ${k+1}/${sg.idx.length})</span><button class="btn" data-pzstep="-1" ${k<=0?"disabled":""}>◀ 앞 장면</button><button class="btn" data-pzstep="1" ${k>=sg.idx.length-1?"disabled":""}>뒤 장면 ▶</button></div>`; })():"";
+ const prog=`<div class="pz-msg">${esc(PZ.msg||"분석 중…")}${PZ.mode==="video"&&PZ.prog!=null&&!PZ.F?`<div class="pz-prog"><i style="width:${Math.round((PZ.prog||0)*100)}%"></i></div><button class="btn" data-pzstop="1">여기까지만 분석</button>`:""}</div>`;
+ const body=PZ.err?`<div class="pz-msg pz-err">${PZ.err}</div>`:PZ.mode==="video"&&PZ.sel==null?(PZ.F&&!PZ.msg?pzVideoList():prog):!PZ.A?prog:vbar+
   `<div class="pz-grid"><div class="pz-pic"><img src="${PZ.img}" alt="분석 결과"><p class="memo">노란 선이 평가하는 쪽입니다. 흰 점선 쪽은 가려져 추정한 부분입니다.</p></div>
    <div class="pz-side"><div class="row"><b>평가하는 쪽</b> <button class="btn ${PZ.side==="L"?"p":""}" data-pzside="L">왼쪽</button><button class="btn ${PZ.side==="R"?"p":""}" data-pzside="R">오른쪽</button>${PZ.auto?`<span class="memo">(${PZ.auto==="L"?"왼쪽":"오른쪽"}이 더 잘 보여 자동 선택)</span>`:""}</div>
    <p class="pz-ang">몸통 ${r(A.trunk)}°${A.trunkSide>10?` · 옆굽힘 ${r(A.trunkSide)}°`:""}${A.twist>20?` · 비틀림 ${r(A.twist)}°`:""} / 목 ${r(A.neck)}° / 상완 ${r(A.ua)}°${A.uaAbd>30?` (벌림 ${r(A.uaAbd)}°)`:""} / 팔꿈치 ${r(A.la)}° / 손목 ${r(A.wr)}° / 무릎 ${r(A.knee)}°${A.sit?" · 앉은 자세로 봄":""}</p>
    ${A.lying?`<p class="pz-warn pz-ly"><b>누운·엎드린 자세로 보입니다.</b> RULA·REBA의 몸통·다리 기준은 선 자세 기준이라 자동값을 그대로 쓰면 안 됩니다. 몸통·다리는 직접 고르세요.</p>`:""}
    <p class="pz-warn">자동값은 <b>초안</b>입니다. 사진은 저장하지 않습니다. 색 칸은 사람이 정해야 하는 항목이니 넣기 전에 직접 고르세요.</p>
    ${pzTable("rula")}${pzTable("reba")}</div></div>`;
- el.innerHTML=`<div class="pz-box"><div class="pz-top"><div class="pz-tt">사진으로 자동 평가 (시험) — ${esc(t?t.id+" "+(t.name||""):"")}</div><button class="pz-x" data-pzx="1" aria-label="닫기">×</button></div><div class="pz-body">${body}</div></div>`; }
+ el.innerHTML=`<div class="pz-box"><div class="pz-top"><div class="pz-tt">${PZ.mode==="video"?"동영상":"사진"}으로 자동 평가 (시험) — ${esc(t?t.id+" "+(t.name||""):"")}</div><button class="pz-x" data-pzx="1" aria-label="닫기">×</button></div><div class="pz-body">${body}</div></div>`; }
 async function pzStart(ti,file){
  PZ={ti,msg:"자세 분석 묶음을 불러오는 중… (처음 한 번은 몇 초 걸립니다)"}; pzRender();
  try{ const cv=await pzImage(file); PZ.cv=cv; const m=await pzModel(); if(!PZ)return; PZ.msg="관절을 찾는 중…"; pzRender();
@@ -2351,17 +2360,83 @@ function pzApply(tool){ const t=S.tasks[PZ.ti]; if(!t)return; const r=tool==="ru
  if(t[tool]&&t[tool].via&&!confirm(`${t.id}에 이미 ${tool.toUpperCase()} 평가가 있습니다. 자동 평가 값으로 바꿀까요? (바꾸기 전 상태는 복원 지점에 남습니다)`))return;
  if(typeof beforeBig==="function")beforeBig(`사진 자동 평가 전 (${t.id} ${tool.toUpperCase()})`);
  const A=PZ.A, r1=x=>Math.round(x);
- t[tool]=Object.assign({},t[tool]||{},PZ.sc[tool],{scene:(t[tool]&&t[tool].scene)||"사진 자동 평가",side:PZ.side==="L"?"왼쪽":"오른쪽",date:today(),via:"사진 자동(시험)",pz:{trunk:r1(A.trunk),neck:r1(A.neck),ua:r1(A.ua),abd:r1(A.uaAbd),la:r1(A.la),wr:r1(A.wr),knee:r1(A.knee)}});
- save(); render(); PZ.done=(PZ.done||[]).concat(tool); const b=document.querySelector(`[data-pzapply="${tool}"]`); if(b){ b.textContent=`${tool.toUpperCase()}에 넣음 ✓`; b.disabled=true; } }
+ const vsc=PZ.mode==="video"&&PZ.F?`영상 ${pzMMSS(PZ.F[PZ.fi].t)} 장면 (자동)`:null;
+ t[tool]=Object.assign({},t[tool]||{},PZ.sc[tool],{scene:vsc||(t[tool]&&t[tool].scene)||"사진 자동 평가",side:PZ.side==="L"?"왼쪽":"오른쪽",date:today(),via:PZ.mode==="video"?"영상 자동(시험)":"사진 자동(시험)",pz:{trunk:r1(A.trunk),neck:r1(A.neck),ua:r1(A.ua),abd:r1(A.uaAbd),la:r1(A.la),wr:r1(A.wr),knee:r1(A.knee)}});
+ save(); render(); PZ.done=(PZ.done||[]).concat(tool); if(PZ.mode==="video"&&PZ.sel!=null){ PZ.applied=PZ.applied||{}; PZ.applied[PZ.sel]=[PZ.applied[PZ.sel],tool.toUpperCase()].filter(Boolean).join("·"); } const b=document.querySelector(`[data-pzapply="${tool}"]`); if(b){ b.textContent=`${tool.toUpperCase()}에 넣음 ✓`; b.disabled=true; } }
 function pzCard(){ if(!feat("pose"))return ""; const L=vTasks(); if(!L.length)return "";
- return `<div class="card pz-card noprint"><h4>사진으로 자동 평가 <span class="pz-beta">시험</span></h4><p class="memo">작업 사진 한 장으로 RULA·REBA 부위 점수 초안을 만듭니다. 사진은 이 기기 안에서만 처리하고 저장하지 않습니다. 작업자 한 명의 몸 전체가 보이게, 가능하면 옆에서 찍은 사진이 정확합니다. 힘·하중·손잡이·근육 사용은 사진으로 알 수 없어 직접 고릅니다.</p>
- <div class="row"><select id="pzTask">${L.map(t=>`<option value="${S.tasks.indexOf(t)}">${esc(t.id)} ${esc(t.name||"")}</option>`).join("")}</select><label class="btn p">사진 고르기<input type="file" accept="image/*" data-pzfile="1" hidden></label></div></div>`; }
+ return `<div class="card pz-card noprint"><h4>사진으로 자동 평가 <span class="pz-beta">시험</span></h4><p class="memo">작업 사진이나 동영상으로 RULA·REBA 부위 점수 초안을 만듭니다. 사진·영상은 이 기기 안에서만 처리하고 저장하지 않습니다. 작업자 한 명의 몸 전체가 보이게, 가능하면 옆에서 찍은 사진이 정확합니다. 힘·하중·손잡이·근육 사용은 사진으로 알 수 없어 직접 고릅니다.</p>
+ <div class="row"><select id="pzTask">${L.map(t=>`<option value="${S.tasks.indexOf(t)}">${esc(t.id)} ${esc(t.name||"")}</option>`).join("")}</select><label class="btn p">사진 고르기<input type="file" accept="image/*" data-pzfile="1" hidden></label><label class="btn p">동영상 고르기<input type="file" accept="video/*" data-pzvideo="1" hidden></label></div><p class="memo">동영상을 넣으면 부담이 의심되는 자세 구간만 추려 구간마다 RULA·REBA를 냅니다. 1~3분 안팎 영상을 권합니다 (긴 영상은 분석이 오래 걸리고 장면 간격이 넓어집니다).</p></div>`; }
+
+// ── 동영상: 일정 간격으로 장면을 뽑아 분석 → 근골격계 부담이 의심되는 자세 구간을 추림 → 구간 대표 장면으로 평가
+const PZ_VMAX=240;  // 한 영상에서 분석할 장면 수 상한 (긴 영상은 간격을 넓힘)
+const pzMMSS=t=>{ t=Math.max(0,Math.round(t)); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); };
+// 부담 의심 자세 (고용노동부 고시 근골격계부담작업 자세 유형 기준: 허리·목 굽힘·젖힘·비틀림, 팔꿈치가 어깨 위·팔 벌림, 쪼그림·무릎 굽힘)
+function pzFlags(A){ const f=[], r=Math.round;
+ if(A.lying&&A.trunkV>=0.5)f.push("누운·엎드린 자세");
+ else if(A.trunkV>=0.5){ if(A.trunk>=30)f.push(`허리 굽힘 ${r(A.trunk)}°`); else if(A.trunk<=-20)f.push(`허리 젖힘 ${r(-A.trunk)}°`); if(A.twist>30||A.trunkSide>20)f.push("허리 비틀림·옆굽힘"); }
+ if(A.neckV>=0.5){ if(A.neck>=30)f.push(`목 굽힘 ${r(A.neck)}°`); else if(A.neck<=-15)f.push(`목 젖힘 ${r(-A.neck)}°`); }
+ if(A.uaV>=0.5){ if(A.ua>=90)f.push(`팔 들림 ${r(A.ua)}°`); else if(A.uaAbd>=45)f.push(`팔 벌림 ${r(A.uaAbd)}°`); }
+ if(A.legV>=0.5&&!A.sit&&!A.lying&&A.knee>=60)f.push(`쪼그림·무릎 굽힘 ${r(A.knee)}°`);
+ return f; }
+function pzEvalFrame(res,keepR,keepB){ const lm=res&&res.poseLandmarks, W=res&&res.poseWorldLandmarks; if(!lm||!W)return null;
+ if(Math.min(...[11,12,23,24].map(i=>lm[i].visibility||0))<0.5)return null;  // 몸통이 안 보이면 장면 제외
+ const C=["L","R"].map(s=>{ const A=pzAngles(W,s), r1=rula(pzScores(A,"rula",keepR).sc), r2=reba(pzScores(A,"reba",keepB).sc);
+  return {side:s,A,rf:r1?r1.fin:null,bf:r2?r2.fin:null,k:(r1?r1.fin:0)/7+(r2?r2.fin:0)/15}; });
+ const vis=C.filter(c=>c.A.uaV>=0.5), pool=vis.length?vis:C; const best=pool.reduce((a,b)=>b.k>a.k?b:a);  // 보이는 쪽 중 더 나쁜 쪽
+ return Object.assign(best,{flags:pzFlags(best.A),lm,W}); }
+const pzSus=f=>!!(f.ev&&(f.ev.flags.length||(f.ev.rf||0)>=5||(f.ev.bf||0)>=8));
+// 자세 종류(각도 뺀 이름)가 이어지는 동안만 한 구간 — 앉았다가 숙이는 식으로 종류가 바뀌면 나눔
+const pzKinds=f=>new Set(f.ev.flags.map(x=>x.replace(/ \d+°$/,"")));
+function pzSameKind(a,b){ const A=pzKinds(a), B=pzKinds(b); if(!A.size&&!B.size)return true; for(const k of A)if(B.has(k))return true; return false; }
+function pzSegments(F,step){ const segs=[]; let cur=null, gap=0, last=null;
+ F.forEach((f,i)=>{ if(pzSus(f)){ if(cur&&gap<=1&&pzSameKind(last,f))cur.idx.push(i); else{ cur={idx:[i]}; segs.push(cur); } gap=0; last=f; } else if(cur){ gap++; if(gap>1)cur=null; } });
+ const out=segs.map(sg=>{ const pk=sg.idx.reduce((a,i)=>F[i].ev.k>F[a].ev.k?i:a,sg.idx[0]), ev=F[pk].ev, kinds={};
+  sg.idx.forEach(i=>F[i].ev.flags.forEach(x=>{ const k=x.replace(/ \d+°$/,""); kinds[k]=(kinds[k]||0)+1; }));
+  return {s:Math.max(0,F[sg.idx[0]].t-step/2),e:F[sg.idx[sg.idx.length-1]].t+step/2,idx:sg.idx,peak:pk,rf:ev.rf,bf:ev.bf,k:ev.k,flags:ev.flags,kinds:Object.keys(kinds).sort((a,b)=>kinds[b]-kinds[a])}; })
+  .filter(sg=>sg.idx.length>=2||(sg.rf||0)>=7||(sg.bf||0)>=11);  // 순간 한 장면은 아주 높을 때만
+ return out.sort((a,b)=>b.k-a.k).slice(0,8); }
+function pzSeek(v,t,max){ return new Promise(ok=>{ let fin=false; const done=()=>{ if(fin)return; fin=true; v.removeEventListener("seeked",done);
+  const w0=v.videoWidth,h0=v.videoHeight,k=Math.min(1,max/Math.max(w0,h0)), cv=document.createElement("canvas"); cv.width=Math.round(w0*k); cv.height=Math.round(h0*k); cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height); ok(cv); };
+  v.addEventListener("seeked",done); v.currentTime=t; setTimeout(done,4000); }); }
+async function pzVideo(ti,file){
+ const url=URL.createObjectURL(file); PZ={ti,mode:"video",vurl:url,msg:"영상을 여는 중…",prog:0}; pzRender();
+ const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.preload="auto"; v.src=url; PZ.video=v;
+ try{
+  await new Promise((ok,no)=>{ v.onloadeddata=ok; v.onerror=()=>no(new Error("VIDEO")); setTimeout(()=>no(new Error("VIDEO")),20000); });
+  const dur=v.duration; if(!Number.isFinite(dur)||dur<=0||!v.videoWidth)throw new Error("VIDEO");
+  const step=Math.max(0.5,dur/PZ_VMAX), times=[]; for(let t=step/2;t<dur;t+=step)times.push(Math.round(t*100)/100);
+  Object.assign(PZ,{dur,step,msg:"자세 분석 묶음을 불러오는 중…"}); pzRender();
+  const m=await pzModel(); const t=S.tasks[ti], keepR=pzKeep(t,"rula"), keepB=pzKeep(t,"reba"), F=[];
+  for(let i=0;i<times.length;i++){ if(!PZ||PZ.abort)break; PZ.prog=i/times.length; PZ.msg=`영상 분석 중… ${i+1} / ${times.length} 장면 (${pzMMSS(times[i])} / ${pzMMSS(dur)})`; if(i%2===0)pzRender();
+   const cv=await pzSeek(v,times[i],960); const res=await m.send(cv); F.push({t:times[i],ev:pzEvalFrame(res,keepR,keepB)}); }
+  if(!PZ)return;
+  PZ.F=F; PZ.partial=!!PZ.abort; PZ.segs=pzSegments(F,step); PZ.msg="대표 장면 정리 중…"; pzRender();
+  for(const sg of PZ.segs){ const f=F[sg.peak]; const cv=await pzSeek(v,f.t,640); sg.thumb=pzDraw(cv,f.ev.lm,f.ev.A); }
+  PZ.msg=null; pzRender();
+ }catch(e){ if(!PZ)return; if(e&&e.message==="PACK")PZ.err=`자세 분석 묶음 파일(<b>${PZ_PACK}</b>)을 찾지 못했습니다.<br>USB나 PC에서 파일로 여는 경우, 이 파일을 앱 파일과 <b>같은 폴더</b>에 두세요.`;
+  else if(e&&e.message==="VIDEO")PZ.err="이 영상을 열 수 없습니다.<br>· 아이폰 기본 영상(HEVC)은 PC 크롬에서 안 열릴 수 있습니다 — 휴대폰에서 열거나, 카메라 설정에서 '높은 호환성'으로 찍으세요<br>· mp4 형식이 가장 잘 열립니다";
+  else{ logErr("영상 분석",e); PZ.err="영상을 분석하지 못했습니다. (오류 기록에 남겼습니다)"; } pzRender(); } }
+function pzVStats(){ const F=PZ.F||[], vis=F.filter(f=>f.ev), n=vis.length||1, pct=x=>Math.round(x*100/n);
+ return {all:F.length,vis:vis.length,sus:pct(vis.filter(pzSus).length),r3:pct(vis.filter(f=>(f.ev.rf||0)>=5).length),b8:pct(vis.filter(f=>(f.ev.bf||0)>=8).length)}; }
+function pzVideoList(){ const st=pzVStats(), segs=PZ.segs||[];
+ return `<div class="pz-vsum"><b>영상 ${pzMMSS(PZ.dur)}</b> · 장면 ${st.all}개 분석 (${PZ.step<1?PZ.step+"초":Math.round(PZ.step*10)/10+"초"}마다) · 사람이 보인 장면 ${st.vis}개${PZ.partial?" · <b>중간에 멈춤 — 앞부분만 분석</b>":""}<br>
+  사람이 보인 시간 중 의심 자세 <b>${st.sus}%</b> · RULA 조치수준 3 이상 <b>${st.r3}%</b> · REBA 높음(8점) 이상 <b>${st.b8}%</b></div>
+  <p class="pz-warn">아래는 근골격계 부담이 의심되는 구간을 <b>위험이 높은 순</b>으로 추린 것입니다. 구간을 누르면 대표 장면으로 RULA·REBA 초안이 나오고, 확인 후 넣을 수 있습니다. 점수는 자세만 본 값이며 힘·하중·반복은 직접 정합니다.</p>
+  ${segs.length?`<div class="pz-segs">${segs.map((sg,i)=>`<button class="pz-seg ${PZ.applied&&PZ.applied[i]?"pz-done":""}" data-pzseg="${i}"><img src="${sg.thumb||""}" alt=""><span class="pz-st"><b>${pzMMSS(sg.s)}–${pzMMSS(sg.e)}</b> (${Math.max(1,Math.round(sg.e-sg.s))}초)${PZ.applied&&PZ.applied[i]?` · ${PZ.applied[i]} 넣음 ✓`:""}</span><span class="pz-sf">${esc(sg.flags.length?sg.flags.join(", "):"점수가 높은 자세")}</span><span class="pz-ss"><i class="pz-r">RULA ${sg.rf==null?"-":sg.rf}</i><i class="pz-b">REBA ${sg.bf==null?"-":sg.bf}</i></span></button>`).join("")}</div>`
+  :`<div class="pz-msg">의심 자세 구간을 찾지 못했습니다.<br><span class="memo">사람이 잘 보이지 않았거나(${st.vis}/${st.all} 장면) 부담 자세가 짧게 스쳐 지나갔을 수 있습니다. 몸 전체가 보이게 옆에서 찍은 영상이 정확합니다.</span></div>`}`; }
+async function pzOpenSeg(i,fi){ const sg=PZ.segs[i]; const f=PZ.F[fi==null?sg.peak:fi]; PZ.sel=i; PZ.fi=fi==null?sg.peak:fi; PZ.A=null; PZ.msg="장면 불러오는 중…"; pzRender();
+ const cv=await pzSeek(PZ.video,f.t,1280); if(!PZ)return; Object.assign(PZ,{cv,lm:f.ev.lm,W:f.ev.W,side:f.ev.side,auto:f.ev.side,msg:null}); pzCompute(); pzRender(); }
 (HOOK["tab:rula"]=HOOK["tab:rula"]||[]).push(["사진 자동 평가",pzCard,"pose"]);
 (HOOK["tab:reba"]=HOOK["tab:reba"]||[]).push(["사진 자동 평가",pzCard,"pose"]);
-document.addEventListener("change",e=>{ const f=e.target.closest("[data-pzfile]"); if(f&&f.files&&f.files[0]){ const sel=document.getElementById("pzTask"); pzStart(+(sel?sel.value:0),f.files[0]); f.value=""; return; }
+document.addEventListener("change",e=>{ const vf=e.target.closest("[data-pzvideo]"); if(vf&&vf.files&&vf.files[0]){ const sel=document.getElementById("pzTask"); pzVideo(+(sel?sel.value:0),vf.files[0]); vf.value=""; return; }
+ const f=e.target.closest("[data-pzfile]"); if(f&&f.files&&f.files[0]){ const sel=document.getElementById("pzTask"); pzStart(+(sel?sel.value:0),f.files[0]); f.value=""; return; }
  const s=e.target.closest("[data-pzset]"); if(s&&PZ&&PZ.sc){ const [tool,k]=s.dataset.pzset.split("."); PZ.sc[tool][k]=+s.value; const sc=document.querySelector("#pz .pz-side")?.scrollTop; pzRender(); const n=document.querySelector("#pz .pz-side"); if(n&&sc!=null)n.scrollTop=sc; } });
 document.addEventListener("click",e=>{ if(!PZ)return; const q=s=>e.target.closest(s); let x;
- if(q("[data-pzx]")){ PZ=null; pzRender(); return; }
+ if(q("[data-pzx]")){ if(PZ.mode==="video"&&!PZ.F&&!PZ.err&&!confirm("영상 분석을 멈추고 닫을까요?"))return; if(PZ.vurl)URL.revokeObjectURL(PZ.vurl); PZ=null; pzRender(); return; }
+ if(q("[data-pzstop]")){ PZ.abort=true; PZ.msg="멈추는 중…"; pzRender(); return; }
+ if((x=q("[data-pzseg]"))){ pzOpenSeg(+x.dataset.pzseg).catch(err=>logErr("영상 장면",err)); return; }
+ if(q("[data-pzback]")){ PZ.sel=null; PZ.A=null; pzRender(); return; }
+ if((x=q("[data-pzstep]"))){ const sg=PZ.segs[PZ.sel], k=sg.idx.indexOf(PZ.fi)+(+x.dataset.pzstep); if(k>=0&&k<sg.idx.length)pzOpenSeg(PZ.sel,sg.idx[k]).catch(err=>logErr("영상 장면",err)); return; }
  if((x=q("[data-pzside]"))){ PZ.side=x.dataset.pzside; pzCompute(); pzRender(); return; }
  if((x=q("[data-pzapply]"))){ pzApply(x.dataset.pzapply); return; } });
 /*POSE-END*/
