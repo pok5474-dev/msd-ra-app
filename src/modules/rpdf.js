@@ -27,4 +27,7 @@ function rpPrint(){ rpClean(); let B; try{ B=docModel(); }catch(e){ logErr("보�
 document.addEventListener("pointerdown",()=>{ if(RP_DONE)rpClean(); },true);
 document.addEventListener("keydown",()=>{ if(RP_DONE)rpClean(); },true);
 document.addEventListener("click",e=>{ if(e.target.closest("[data-rpdf]"))rpPrint(); });
+// 보고서 절 번호를 차례대로 다시 매김 — 사진이 없어 13절이 빠지는 등 해당 내용이 없는 절이 생겨도 번호가 건너뛰지 않게 (워드·한글·PDF 공통)
+if(typeof docModel==="function"){ const _docModel=docModel; docModel=function(){ const B=_docModel.apply(this,arguments); let n=0;
+ B.forEach(b=>{ if(b&&b.t==="h"&&b.lv===1){ const m=/^(\d+)\.\s/.exec(b.text||""); if(m){ n++; b.text=n+". "+b.text.slice(m[0].length); } } }); return B; }; }
 /*RPDF-END*/
