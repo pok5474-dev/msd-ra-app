@@ -11,3 +11,8 @@
 ## 개발용 원본
 
 `src/` 폴더에 모듈 원본·조립 스크립트·자동 시험이 있습니다. 고치는 방법과 시험 절차는 [src/BUILD.md](src/BUILD.md)를 보세요.
+
+
+## 포함한 외부 구성 요소
+- msd_pose_pack.js: MediaPipe Pose 0.5.1675469404 (Google LLC, Apache License 2.0) — 자세 분석(시험) 기능에서만 사용
+- QR 생성: qrcode-generator 1.4.4 (MIT)
