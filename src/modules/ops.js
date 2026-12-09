@@ -37,4 +37,6 @@ function devErrCard(){ const L=devErrGet(); if(!L.length)return ""; const devs=[
 (HOOK.data=HOOK.data||[]).push(["현장 기기 오류",devErrCard,"sync"]);
 if(typeof SL_OFTEN!=="undefined"&&!SL_OFTEN.includes("현장 기기 오류"))SL_OFTEN.push("현장 기기 오류");
 document.addEventListener("click",e=>{ if(e.target.closest("[data-deverrclr]")){ if(confirm("현장 기기 오류 목록을 비울까요? (입력 자료와는 관계없습니다)")){ devErrPut([]); render(); } } });
+// 처음 화면 알림 카드들 아래 한 줄: 이 앱의 성격과 한계
+(HOOK.home=HOOK.home||[]).push(["앱 안내",()=>`<p class="memo app-note">개인 학습용으로 만든 시제품입니다. 실제 사업장에서 검증되지 않았으므로 법정 서류로 쓸 때는 평가 내용을 담당자가 직접 확인하세요. 사진·동영상 자세 분석은 참고용 초안입니다.</p>`]);
 /*OPS-END*/

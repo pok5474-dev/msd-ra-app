@@ -9,6 +9,7 @@ async def main():
       c=pg.locator("[data-fvclose]")
       if await c.count(): await c.first.tap()
       await pg.evaluate("S.ui.mode='out';S.ui.tab='data';render();window.print=()=>{window.__p=1}")
+      await pg.wait_for_timeout(600)  # 저장·내보내기 화면이 한 번 더 그려지는 것 기다림
       btn=pg.locator("[data-rpdf]"); await btn.scroll_into_view_if_needed(); bb=await btn.bounding_box()
       await btn.tap(); await pg.wait_for_function("window.__p")
       vis=await pg.evaluate("getComputedStyle(document.getElementById('view')).display!=='none' && getComputedStyle(document.getElementById('rpdf')).display==='none'")

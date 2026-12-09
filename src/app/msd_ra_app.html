@@ -437,7 +437,10 @@ body.rp-on #rpdf{display:block;font:10pt/1.4 "Malgun Gothic","맑은 고딕","Ap
 /*OPS-CSS*/.st-bar.ops-late{background:#FDE2E1;border-color:#C00000;color:#7a0000}.st-bar.ops-late b{color:#C00000}
 .st-bar.ops-eve{background:#FFF4CE;border-color:#E0A800}
 .ops-err{border-left:4px solid #C00000}.ops-et{width:100%;font-size:12px}.ops-et th{white-space:normal}.ops-et .ops-m{word-break:break-all;color:#555}
-@media print{.ops-err,.st-bar.ops-late,.st-bar.ops-eve{display:none!important}}/*OPS-CSS-END*/
+@media print{.ops-err,.st-bar.ops-late,.st-bar.ops-eve{display:none!important}}
+
+.app-note{margin:14px 4px 4px;font-size:12px;color:#666;text-align:center}
+@media print{.app-note{display:none!important}}/*OPS-CSS-END*/
 /*POSE-CSS*/#pz{position:fixed;inset:0;background:rgba(15,25,40,.55);z-index:9000;display:flex;align-items:stretch;justify-content:center}
 .pz-box{background:#fff;width:100%;max-width:1100px;display:flex;flex-direction:column;height:100%;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 @media(min-width:760px){.pz-box{margin:18px;border-radius:12px;height:calc(100% - 36px);overflow:hidden}}
@@ -2196,6 +2199,8 @@ function devErrCard(){ const L=devErrGet(); if(!L.length)return ""; const devs=[
 (HOOK.data=HOOK.data||[]).push(["현장 기기 오류",devErrCard,"sync"]);
 if(typeof SL_OFTEN!=="undefined"&&!SL_OFTEN.includes("현장 기기 오류"))SL_OFTEN.push("현장 기기 오류");
 document.addEventListener("click",e=>{ if(e.target.closest("[data-deverrclr]")){ if(confirm("현장 기기 오류 목록을 비울까요? (입력 자료와는 관계없습니다)")){ devErrPut([]); render(); } } });
+// 처음 화면 알림 카드들 아래 한 줄: 이 앱의 성격과 한계
+(HOOK.home=HOOK.home||[]).push(["앱 안내",()=>`<p class="memo app-note">개인 학습용으로 만든 시제품입니다. 실제 사업장에서 검증되지 않았으므로 법정 서류로 쓸 때는 평가 내용을 담당자가 직접 확인하세요. 사진·동영상 자세 분석은 참고용 초안입니다.</p>`]);
 /*OPS-END*/
 // ── 자세 분석 (시험) (POSE): 사진 한 장에서 관절 위치를 찾아 RULA·REBA 부위 점수 초안을 만듦
 // 모델: MediaPipe Pose (Apache-2.0) — 앱과 같은 폴더의 msd_pose_pack.js 를 필요할 때만 읽음 (USB·오프라인 동작)
